@@ -1,0 +1,76 @@
+using System;
+using Sirenix.OdinInspector;
+using UnityEngine;
+
+[RequireComponent(typeof(Rigidbody))]
+public abstract class ProjectileBase : MonoBehaviour
+{
+    [SerializeField] private float damage = 1;
+    [SerializeField] private float destroyDistance = 15;
+    private float moveSpeed = 5;
+
+    private Rigidbody body;
+    private Vector3 startPosition;
+    private Vector3 moveDirection;
+    private Action<ProjectileBase> onFinished;
+    private bool isInFlight;
+
+    protected float Damage => damage;
+
+    [Button]
+    private void SetupRigidbody()
+    {
+        body = GetComponent<Rigidbody>();
+        body.useGravity = false;
+        body.isKinematic = true;
+        body.interpolation = RigidbodyInterpolation.None;
+        body.collisionDetectionMode = CollisionDetectionMode.Discrete;
+    }
+
+    public void Init(Vector3 direction, float speed, Action<ProjectileBase> onFinished = null)
+    {
+        body = GetComponent<Rigidbody>();
+        startPosition = transform.position;
+        moveDirection = direction.normalized;
+        this.onFinished = onFinished;
+        this.moveSpeed = speed;
+        isInFlight = true;
+    }
+
+    private void FixedUpdate()
+    {
+        if (!isInFlight)
+        {
+            return;
+        }
+
+        var position = body.position;
+        if ((position - startPosition).sqrMagnitude > destroyDistance * destroyDistance)
+        {
+            FinishFlight();
+            return;
+        }
+        float fixedDeltaTime = GameTime.FixedDeltaTime;
+        body.MovePosition(position + moveDirection * moveSpeed * fixedDeltaTime);
+    }
+
+    private void OnTriggerEnter(Collider other)
+    {
+        if (isInFlight && isActiveAndEnabled && OnImpact(other))
+        {
+            FinishFlight();
+        }
+    }
+
+    /// <summary>Returns true to finish the flight after this hit.</summary>
+    protected abstract bool OnImpact(Collider other);
+
+    private void FinishFlight()
+    {
+        isInFlight = false;
+        var returnToPool = onFinished;
+        onFinished = null;
+        gameObject.SetActive(false);
+        returnToPool?.Invoke(this);
+    }
+}
