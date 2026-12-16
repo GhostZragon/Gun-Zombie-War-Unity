@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bbfe7f6730125174296d06a39d882a02, type: 3}
+  m_Name: WeaponData_Shotgun
+  m_EditorClassIdentifier: 
+  displayName: Shotgun
+  baseAmmo: 30
+  reloadTime: 2
+  baseDamage: 10
+  fireRate: 5
+  attackRange: 20
+  recoil: 0
+  bulletSpeed: 20
+  spreadAngle: 0
+  bulletsPerShot: 1
+  icon: {fileID: 0}
+  visualPrefab: {fileID: 8071030255495311348, guid: c6ddaa37537f27e45bd8157d4d715ffb, type: 3}
+  animationOverride: {fileID: 22100000, guid: 4b0d8c002c3744c2a4a32aa8b36066de, type: 2}

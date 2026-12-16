@@ -34,6 +34,19 @@ public class DamageTextController : MonoBehaviour, IDamageTextService
             defaultCapacity: defaultCapacity,
             maxSize: maxPoolSize
         );
+
+        if(canvas == null)
+        {
+            canvas = GetComponentInParent<Canvas>();
+        }
+        if(container == null)
+        {
+            container = gameObject.GetComponent<RectTransform>();
+        }
+        if(worldCamera == null)
+        {
+            worldCamera = Camera.main;
+        }
     }
 
     private void Start()

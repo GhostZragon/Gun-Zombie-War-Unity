@@ -8,6 +8,14 @@ public sealed class EnemyController : MonoBehaviour, IDamageable
     [SerializeField, Min(0f)] private float moveSpeed = 1f;
     [SerializeField] private Vector3 moveDirection;
 
+    private const float RetargetInterval = 1f;
+    private Transform target;
+    private float timeUntilRetarget;
+    public Vector3 MoveDestination { get; private set; }
+
+    private Vector3 spawnPosition;
+    private float despawnDistanceSquared;
+
     public event Action<float, DamageType> OnApplyDamage;
     public event Action<EnemyController> OnKilled;
 
@@ -27,9 +35,24 @@ public sealed class EnemyController : MonoBehaviour, IDamageable
         WasDefeated = false;
     }
 
-    public void Init(Vector3 direction)
+    public void Init(Transform target, float despawnDistance = 0f)
     {
-        moveDirection = direction;
+        this.target = target;
+        timeUntilRetarget = RetargetInterval;
+        RefreshDirection();
+        spawnPosition = transform.position;
+        despawnDistanceSquared = despawnDistance * despawnDistance;
+    }
+
+    private void RefreshDirection()
+    {
+        var position = transform.position;
+        var destination = target ? target.position : position;
+        destination.y = position.y;
+        MoveDestination = destination;
+        moveDirection = (destination - position).normalized;
+        if (moveDirection != Vector3.zero)
+            transform.rotation = Quaternion.LookRotation(moveDirection);
     }
 
     private void Update()
@@ -38,6 +61,13 @@ public sealed class EnemyController : MonoBehaviour, IDamageable
         if (IsDead || deltaTime <= 0f)
         {
             return;
+        }
+
+        timeUntilRetarget -= deltaTime;
+        if (timeUntilRetarget <= 0f)
+        {
+            timeUntilRetarget += RetargetInterval;
+            RefreshDirection();
         }
 
         switch (CurrentState)
@@ -53,6 +83,11 @@ public sealed class EnemyController : MonoBehaviour, IDamageable
                 else
                 {
                     MoveAction?.ExecuteMove(this, deltaTime);
+                    if (transform.position == MoveDestination)
+                        moveDirection = Vector3.zero;
+                    if (despawnDistanceSquared > 0f &&
+                        (transform.position - spawnPosition).sqrMagnitude >= despawnDistanceSquared)
+                        Kill(false);
                 }
                 break;
             case EnemyState.Attack:

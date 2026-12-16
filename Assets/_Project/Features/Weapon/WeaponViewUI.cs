@@ -1,0 +1,71 @@
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+
+
+public sealed class WeaponViewUI : MonoBehaviour
+{
+    [Header("Weapon Info")]
+    [SerializeField] private Image icon;
+    [SerializeField] private TMP_Text currentAmmoText;
+    [SerializeField] private TMP_Text maxAmmoText;
+    [SerializeField] private GameObject reloadIndicator;
+
+    [Header("Low Ammo")]
+    [SerializeField, Range(0.01f, 1f)] private float lowAmmoThreshold = 0.3f;
+    [SerializeField] private Color lowAmmoColor = Color.red;
+
+    private Color normalAmmoColor;
+    private bool isBound;
+
+    public event System.Action ReloadRequested;
+
+    public void RequestReload()
+    {
+        if (isBound)
+            ReloadRequested?.Invoke();
+    }
+
+    public void Bind(Weapon weapon)
+    {
+        if (!weapon || !weapon.Data)
+        {
+            Unbind();
+            return;
+        }
+
+        if (!isBound)
+            normalAmmoColor = currentAmmoText.color;
+
+        isBound = true;
+        icon.sprite = weapon.Data.Icon;
+        icon.enabled = icon.sprite != null;
+        maxAmmoText.SetText("{0}", weapon.Data.BaseAmmo);
+        Refresh(weapon);
+    }
+
+    public void Refresh(Weapon weapon)
+    {
+        if (!isBound || !weapon || !weapon.Data)
+            return;
+
+        currentAmmoText.SetText("{0}", weapon.CurrentAmmo);
+        float ratio = (float)weapon.CurrentAmmo / Mathf.Max(1, weapon.Data.BaseAmmo);
+        float warning = Mathf.InverseLerp(lowAmmoThreshold, 0f, ratio);
+        currentAmmoText.color = Color.Lerp(normalAmmoColor, lowAmmoColor, warning);
+        reloadIndicator.SetActive(weapon.IsReloading);
+    }
+
+    public void Unbind()
+    {
+        if (isBound)
+            currentAmmoText.color = normalAmmoColor;
+
+        isBound = false;
+        icon.sprite = null;
+        icon.enabled = false;
+        currentAmmoText.text = string.Empty;
+        maxAmmoText.text = string.Empty;
+        reloadIndicator.SetActive(false);
+    }
+}

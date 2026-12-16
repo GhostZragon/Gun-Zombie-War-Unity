@@ -13,11 +13,8 @@ MonoBehaviour:
   m_Name: DamageTextStyleConfig
   m_EditorClassIdentifier: 
   normalStyle:
-    Color: {r: 1, g: 1, b: 1, a: 1}
-    CustomFont: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
-  poisonStyle:
-    Color: {r: 1, g: 0.21543363, b: 0, a: 1}
-    CustomFont: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+    Color: {r: 0.8679245, g: 0, b: 0, a: 1}
+    CustomFont: {fileID: 11400000, guid: bf3bb24fdacfc6d4e970ac22b288a528, type: 2}
   criticalStyle:
-    Color: {r: 1, g: 0.7, b: 0.2, a: 1}
-    CustomFont: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+    Color: {r: 0.6509434, g: 0.18984278, b: 0, a: 1}
+    CustomFont: {fileID: 11400000, guid: bf3bb24fdacfc6d4e970ac22b288a528, type: 2}

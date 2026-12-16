@@ -6,6 +6,6 @@ public sealed class LinearMoveAction : IMoveAction
     {
         var position = enemy.transform.position;
         enemy.transform.position = Vector3.MoveTowards(
-            position, position + enemy.MoveDirection, enemy.MoveSpeed * deltaTime);
+            position, enemy.MoveDestination, enemy.MoveSpeed * deltaTime);
     }
 }

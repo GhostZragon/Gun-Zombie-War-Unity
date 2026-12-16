@@ -16,8 +16,10 @@ public class EnemySpawner : MonoBehaviour
     [SerializeField] private GameObject enemyPrefab;
     [SerializeField] private Transform startPoint;
     [SerializeField] private Transform endPoint;
-    [SerializeField] private Vector3 moveDirection = Vector3.forward;
+    [SerializeField] private Transform player;
     [SerializeField, Min(0.1f)] private float spawnTime = 1;
+
+    [SerializeField, Min(0f)] private float despawnDistance;
 
     private readonly Stack<EnemyController> available = new();
     private float timeUntilSpawn;
@@ -75,23 +77,21 @@ public class EnemySpawner : MonoBehaviour
 
     private void CreateEnemy()
     {
-        if (startPoint == null || endPoint == null || enemyPrefab == null)
+        if (startPoint == null || endPoint == null || enemyPrefab == null || player == null)
         {
             return;
         }
 
         var position = Vector3.Lerp(startPoint.position, endPoint.position, UnityEngine.Random.value);
-        var direction = moveDirection.sqrMagnitude > 0f ? moveDirection.normalized : transform.forward;
-        var rotation = Quaternion.LookRotation(direction);
         if (!available.TryPop(out var enemy))
         {
-            var instance = Instantiate(enemyPrefab, position, rotation, enemyHolder);
+            var instance = Instantiate(enemyPrefab, position, Quaternion.identity, enemyHolder);
             enemy = instance.GetComponent<EnemyController>();
         }
 
         enemy.OnKilled += EnemyKilledHandler;
-        enemy.transform.SetPositionAndRotation(position, rotation);
-        enemy.Init(direction);
+        enemy.transform.position = position;
+        enemy.Init(player, despawnDistance);
         enemy.gameObject.SetActive(true);
     }
 

@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bbfe7f6730125174296d06a39d882a02, type: 3}
+  m_Name: WeaponData_SMG
+  m_EditorClassIdentifier: 
+  displayName: SMG
+  baseAmmo: 30
+  reloadTime: 2
+  baseDamage: 10
+  fireRate: 5
+  attackRange: 20
+  recoil: 0
+  bulletSpeed: 20
+  spreadAngle: 0
+  bulletsPerShot: 1
+  icon: {fileID: 0}
+  visualPrefab: {fileID: 109797839115480854, guid: 8cb43af094177194cafe428053ead49d, type: 3}
+  animationOverride: {fileID: 22100000, guid: bf7b837175ad4a0da1c233a90b3827a1, type: 2}

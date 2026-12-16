@@ -15,7 +15,8 @@ public abstract class ProjectileBase : MonoBehaviour
     private Action<ProjectileBase> onFinished;
     private bool isInFlight;
 
-    protected float Damage => damage;
+    private float flightRange;
+    protected float Damage { get; private set; }
 
     [Button]
     private void SetupRigidbody()
@@ -27,9 +28,12 @@ public abstract class ProjectileBase : MonoBehaviour
         body.collisionDetectionMode = CollisionDetectionMode.Discrete;
     }
 
-    public void Init(Vector3 direction, float speed, Action<ProjectileBase> onFinished = null)
+    public void Init(Vector3 direction, float speed, Action<ProjectileBase> onFinished = null,
+        float? damageOverride = null, float? rangeOverride = null)
     {
         body = GetComponent<Rigidbody>();
+        Damage = damageOverride ?? damage;
+        flightRange = rangeOverride ?? destroyDistance;
         startPosition = transform.position;
         moveDirection = direction.normalized;
         this.onFinished = onFinished;
@@ -45,7 +49,7 @@ public abstract class ProjectileBase : MonoBehaviour
         }
 
         var position = body.position;
-        if ((position - startPosition).sqrMagnitude > destroyDistance * destroyDistance)
+        if ((position - startPosition).sqrMagnitude >= flightRange * flightRange)
         {
             FinishFlight();
             return;
