@@ -80,8 +80,9 @@ public sealed class WeaponController : MonoBehaviour
             soldierVisual.PlayReload();
     }
 
-    private void HandleShootEvent()
+    private void HandleShootEvent(Vector3 origin, Vector3 end)
     {
+        if (weaponVisual) weaponVisual.PlayShot(origin, end);
         soldierVisual.PlayShoot();
         // todo: handle audio
     }
@@ -119,7 +120,8 @@ public sealed class WeaponController : MonoBehaviour
         }
 
         if (currentWeapon)
-            currentWeapon.Tick(tapRequested || inputReader.IsAttacking);
+            currentWeapon.Tick(tapRequested || inputReader.IsAttacking,
+                weaponVisual ? weaponVisual.Muzzle : null);
         else if (currentWeapon is not null)
             SetWeapon(null);
 

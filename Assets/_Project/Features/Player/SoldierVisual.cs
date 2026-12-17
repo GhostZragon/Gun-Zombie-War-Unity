@@ -69,7 +69,6 @@ public class SoldierVisual : MonoBehaviour
     {
         if (deathAnimationStarted) return;
 
-        animator.SetBool(IsCombatHash, true);
         animator.SetTrigger(FireHash);
     }
 

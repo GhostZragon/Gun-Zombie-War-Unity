@@ -13,14 +13,14 @@ MonoBehaviour:
   m_Name: WeaponData_SMG
   m_EditorClassIdentifier: 
   displayName: SMG
-  baseAmmo: 30
-  reloadTime: 2
-  baseDamage: 7
-  fireRate: 5
-  attackRange: 20
+  baseAmmo: 36
+  reloadTime: 1.6
+  baseDamage: 4
+  fireRate: 12
+  attackRange: 16
   recoil: 0
   bulletSpeed: 20
-  spreadAngle: 0
+  spreadAngle: 1.8
   bulletsPerShot: 1
   icon: {fileID: 0}
   visualPrefab: {fileID: 109797839115480854, guid: 8cb43af094177194cafe428053ead49d, type: 3}

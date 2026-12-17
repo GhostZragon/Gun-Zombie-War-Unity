@@ -13,15 +13,15 @@ MonoBehaviour:
   m_Name: WeaponData_Shotgun
   m_EditorClassIdentifier: 
   displayName: Shotgun
-  baseAmmo: 30
-  reloadTime: 2
-  baseDamage: 7
-  fireRate: 5
-  attackRange: 20
+  baseAmmo: 6
+  reloadTime: 2.4
+  baseDamage: 14
+  fireRate: 2
+  attackRange: 15
   recoil: 0
   bulletSpeed: 20
-  spreadAngle: 0
-  bulletsPerShot: 1
+  spreadAngle: 1
+  bulletsPerShot: 3
   icon: {fileID: 0}
   visualPrefab: {fileID: 8071030255495311348, guid: c6ddaa37537f27e45bd8157d4d715ffb, type: 3}
   animationOverride: {fileID: 22100000, guid: 4b0d8c002c3744c2a4a32aa8b36066de, type: 2}

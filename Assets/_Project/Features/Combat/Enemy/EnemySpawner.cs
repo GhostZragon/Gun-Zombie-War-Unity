@@ -24,10 +24,14 @@ public class EnemySpawner : MonoBehaviour
     private readonly Stack<EnemyController> available = new();
     private float timeUntilSpawn;
 
+    public EnemySearcher Searcher { get; private set; }
+    public Transform EnemyHolder => enemyHolder;
+
     public event Action OnEnemyDefeated;
 
     private void Awake()
     {
+        Searcher = GetComponent<EnemySearcher>();
         timeUntilSpawn = spawnTime;
     }
 

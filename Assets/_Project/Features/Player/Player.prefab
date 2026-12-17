@@ -62,6 +62,7 @@ GameObject:
   - component: {fileID: 6633908883861887202}
   - component: {fileID: 2148167500647838486}
   - component: {fileID: 6590124826865407213}
+  - component: {fileID: 6590124826865407214}
   - component: {fileID: 427708998615690502}
   - component: {fileID: 1333841465500958587}
   - component: {fileID: 4187149923728091124}
@@ -141,9 +142,28 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier:
   cameraTransform: {fileID: 0}
-  visual: {fileID: 4396900583545548191}
   moveSpeed: 5
+--- !u!114 &6590124826865407214
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6970470382244805727}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a48fdbbc73444e27be51f4f7b08907ba, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  visual: {fileID: 4396900583545548191}
+  soldierVisual: {fileID: 7211500653761120313}
+  enemySpawner: {fileID: 0}
   turnSpeed: 720
+  searchRange: 15
+  searchInterval: 0.1
+  drawGizmos: 1
+  rangeColor: {r: 1, g: 1, b: 0, a: 1}
+  targetColor: {r: 1, g: 0, b: 0, a: 1}
 --- !u!114 &427708998615690502
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -159,6 +179,7 @@ MonoBehaviour:
   weaponData: {fileID: 11400000, guid: 28b00b17fc584f62bb3f3a7431dbf536, type: 2}
   originTransform: {fileID: 6430810315287819115}
   directionTransform: {fileID: 4396900583545548191}
+  bulletImpactPrefab: {fileID: 8471034091332293650, guid: 9465321ce44ae3a4f87536e9b80d35b2, type: 3}
   layerMask:
     serializedVersion: 2
     m_Bits: 1

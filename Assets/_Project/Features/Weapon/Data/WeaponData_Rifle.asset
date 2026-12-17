@@ -16,11 +16,11 @@ MonoBehaviour:
   baseAmmo: 30
   reloadTime: 2
   baseDamage: 7
-  fireRate: 5
-  attackRange: 20
+  fireRate: 7
+  attackRange: 25
   recoil: 0
   bulletSpeed: 20
-  spreadAngle: 0
+  spreadAngle: 0.8
   bulletsPerShot: 1
   icon: {fileID: 0}
   visualPrefab: {fileID: 3436831003714233785, guid: 4d14db5be4f5971468da5579f7921dee, type: 3}

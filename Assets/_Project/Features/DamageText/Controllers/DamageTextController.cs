@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Pool;
 
@@ -17,6 +18,7 @@ public class DamageTextController : MonoBehaviour, IDamageTextService
     [SerializeField] private int maxPoolSize = 256;
 
     private ObjectPool<DamageTextView> pool;
+    private readonly List<DamageTextView> activeViews = new();
     [SerializeField, Min(0)] private int prewarmCount = 32;
 
     [SerializeField] private bool isShowDamageText = true;
@@ -75,7 +77,35 @@ public class DamageTextController : MonoBehaviour, IDamageTextService
 
         DamageTextStyle? style = styleConfig != null ? styleConfig.GetStyle(data.Type) : null;
         var view = pool.Get();
-        view.Init(position, data.Text, style);
+        view.Init(position, data, style);
+        activeViews.Add(view);
+    }
+
+    private void OnEnable()
+    {
+        // Project after camera movement, including Cinemachine's LateUpdate.
+        Canvas.preWillRenderCanvases += UpdateWorldPositions;
+    }
+
+    private void OnDisable()
+    {
+        Canvas.preWillRenderCanvases -= UpdateWorldPositions;
+        for (int i = activeViews.Count - 1; i >= 0; i--)
+            ReleaseView(activeViews[i]);
+    }
+
+    private void UpdateWorldPositions()
+    {
+        for (int i = activeViews.Count - 1; i >= 0; i--)
+        {
+            var view = activeViews[i];
+            if (view.Data.Space != DamageTextSpace.World) continue;
+
+            if (TryGetLocalPosition(view.Data, out var position))
+                view.SetLocalPosition(position);
+            else
+                ReleaseView(view);
+        }
     }
 
     private bool TryGetLocalPosition(
@@ -86,6 +116,11 @@ public class DamageTextController : MonoBehaviour, IDamageTextService
 
         if (data.Space == DamageTextSpace.World)
         {
+            if (!worldCamera)
+            {
+                localPosition = default;
+                return false;
+            }
             screenPosition = worldCamera.WorldToScreenPoint(
                 data.Position
             );
@@ -140,6 +175,7 @@ public class DamageTextController : MonoBehaviour, IDamageTextService
 
     private void ReleaseView(DamageTextView view)
     {
+        activeViews.Remove(view);
         pool.Release(view);
     }
 

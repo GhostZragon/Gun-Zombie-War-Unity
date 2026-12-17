@@ -13,14 +13,14 @@ MonoBehaviour:
   m_Name: WeaponData_Pistol
   m_EditorClassIdentifier: 
   displayName: Pistol
-  baseAmmo: 30
-  reloadTime: 2
-  baseDamage: 7
-  fireRate: 5
-  attackRange: 20
+  baseAmmo: 12
+  reloadTime: 1.2
+  baseDamage: 6
+  fireRate: 4
+  attackRange: 18
   recoil: 0
   bulletSpeed: 20
-  spreadAngle: 0
+  spreadAngle: 0.65
   bulletsPerShot: 1
   icon: {fileID: 0}
   visualPrefab: {fileID: 4846346677046523386, guid: 7606733b2561f0f4994254816c38e153, type: 3}

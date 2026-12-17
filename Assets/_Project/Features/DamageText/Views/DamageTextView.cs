@@ -7,7 +7,8 @@ public class DamageTextView : MonoBehaviour
 {
     [Header("References")]
     [SerializeField] private TextMeshProUGUI text;
-    [SerializeField] private RectTransform rectTransform;
+    [SerializeField] private RectTransform textRect;
+    [SerializeField] private RectTransform rootRect;
 
     [Header("Animation Settings")]
     [SerializeField] private float duration = 0.8f;
@@ -20,6 +21,7 @@ public class DamageTextView : MonoBehaviour
     private TMP_FontAsset defaultFont;
     private Material defaultMaterial;
     private Color defaultColor;
+    public DamageTextData Data { get; private set; }
 
     public string Text => text.text;
 
@@ -32,7 +34,7 @@ public class DamageTextView : MonoBehaviour
         defaultColor = text.color;
     }
 
-    public void Init(Vector3 spawnPosition, string value, DamageTextStyle? style = null)
+    public void Init(Vector2 spawnPosition, DamageTextData data, DamageTextStyle? style = null)
     {
         sequence?.Kill();
 
@@ -47,13 +49,20 @@ public class DamageTextView : MonoBehaviour
             }
         }
 
-        text.SetText(value);
+        Data = data;
+        text.SetText(data.Text);
         text.color = style?.Color ?? defaultColor;
 
-        rectTransform.anchoredPosition = spawnPosition;
-        rectTransform.localScale = Vector3.one;
+        SetLocalPosition(spawnPosition);
+        rootRect.localScale = Vector3.one;
+        textRect.anchoredPosition = Vector2.zero;
 
         PlayAnimation();
+    }
+
+    public void SetLocalPosition(Vector2 position)
+    {
+        rootRect.localPosition = position;
     }
 
     private void PlayAnimation()
@@ -61,14 +70,14 @@ public class DamageTextView : MonoBehaviour
         float angle = UnityEngine.Random.Range(angleRange.x, angleRange.y) * Mathf.Deg2Rad;
 
         Vector2 direction = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle));
-        Vector2 targetPosition = rectTransform.anchoredPosition + direction * moveDistance;
+        Vector2 targetPosition = direction * moveDistance;
 
-        rectTransform.localScale = Vector3.one * startScale;
+        textRect.localScale = Vector3.one * startScale;
 
         sequence = DOTween.Sequence();
 
-        sequence.Join(rectTransform.DOAnchorPos(targetPosition, duration).SetEase(Ease.OutCubic));
-        sequence.Join(rectTransform.DOScale(endScale, duration).SetEase(Ease.InQuad));
+        sequence.Join(textRect.DOAnchorPos(targetPosition, duration).SetEase(moveEase));
+        sequence.Join(textRect.DOScale(endScale, duration).SetEase(Ease.InQuad));
         sequence.Join(text.DOFade(0f, duration).SetEase(Ease.InQuad));
 
         sequence.OnComplete(() =>

@@ -3,15 +3,15 @@ using UnityEngine;
 public class EnemySearcher : MonoBehaviour
 {
     private IEnemySearchStrategy strategy;
+    private bool reportedNoTarget;
+
+    private void OnEnable() => reportedNoTarget = false;
 
     private void Awake()
     {
-        strategy = GetComponentInChildren<IEnemySearchStrategy>();
-    }
-
-    public EnemySearcher(IEnemySearchStrategy strategy)
-    {
-        this.strategy = strategy;
+        strategy ??= GetComponentInChildren<IEnemySearchStrategy>();
+        if (strategy == null)
+            Debug.LogError("Enemy search strategy is missing.", this);
     }
 
     public void SetStrategy(IEnemySearchStrategy strategy)
@@ -23,16 +23,18 @@ public class EnemySearcher : MonoBehaviour
     {
         if (strategy == null)
         {
-            Debug.LogError("Enemy Search is not set");
+            Debug.LogWarning($"[EnemySearcher]Enemy searcher is not edit", this);
+
             return null;
         }
-        var target = strategy.Find(position, radius);
 
-        if (target == null)
-        {
-            Debug.LogWarning("Search cannot finded enemy");
-        }
+        GameObject target = strategy.Find(position, radius);
+        if (!target && !reportedNoTarget)
+            Debug.LogWarning($"[EnemySearcher] No enemy found at {position}, radius={radius}.", this);
+        else if (target && reportedNoTarget)
+            Debug.Log($"[EnemySearcher] Target found: {target.name}.", target);
 
+        reportedNoTarget = !target;
         return target;
     }
 }

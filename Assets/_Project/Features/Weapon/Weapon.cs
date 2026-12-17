@@ -8,6 +8,7 @@ public sealed class Weapon : MonoBehaviour
     [SerializeField] private Transform originTransform;
     [SerializeField] private Transform directionTransform;
     [SerializeField] private LayerMask layerMask;
+    [SerializeField] private ParticleSystem bulletImpactPrefab;
     public event System.Action StateChanged;
 
     private float cooldown;
@@ -19,7 +20,7 @@ public sealed class Weapon : MonoBehaviour
     public int CurrentAmmo => currentAmmo;
     public bool IsReloading => reloadRemaining > 0f;
 
-    public event Action OnShootEvent;
+    public event Action<Vector3, Vector3> OnShootEvent;
     public event Action OnReloadEvent;
 
     private void Awake()
@@ -48,15 +49,18 @@ public sealed class Weapon : MonoBehaviour
         StateChanged?.Invoke();
     }
 
-    public void Tick(bool fireRequested)
+    private Vector3 GetSpreadDirection(Vector3 direction, float spreadAngle)
     {
+        float angle = UnityEngine.Random.Range(-spreadAngle, spreadAngle);
+
+        return Quaternion.AngleAxis(angle, Vector3.up) * direction.normalized;
+    }
+
+    public void Tick(bool fireRequested, Transform muzzle = null)
+    {
+        // TODO: sync shooting with anmation for good feel
         if (!isActiveAndEnabled)
             return;
-
-        Vector3 origin = originTransform.position;
-        Vector3 direction = directionTransform.forward;
-
-        Debug.DrawLine(origin, origin + direction * weaponData.AttackRange, Color.cyan, 0f, false);
 
         float dt = GameTime.DeltaTime;
         if (dt <= 0f)
@@ -76,16 +80,32 @@ public sealed class Weapon : MonoBehaviour
         if (!fireRequested || cooldown > 0f || currentAmmo <= 0)
             return;
 
-        cooldown = weaponData.FireInterval;
-        // Enemy hitboxes are triggers.
-        if (Physics.Raycast(origin, direction, out var hit, weaponData.AttackRange,
-                layerMask, QueryTriggerInteraction.Collide))
+        Vector3 origin = muzzle ? muzzle.position : originTransform.position;
+        Vector3 forward = Vector3.ProjectOnPlane(directionTransform.forward, Vector3.up).normalized;
+        int bulletPerShot = Mathf.Max(1, Data.BulletsPerShot);
+
+
+        for (int i = 0; i < bulletPerShot; i++)
         {
-            var target = hit.collider.GetComponentInParent<IDamageable>();
-            target?.TryDealDamage(weaponData.BaseDamage, DamageType.Normal);
+            Vector3 direction = GetSpreadDirection(forward, Data.SpreadAngle);
+            Vector3 end = origin + direction * weaponData.AttackRange;
+            // Enemy hitboxes are triggers.
+            if (Physics.Raycast(origin, direction, out var hit, weaponData.AttackRange,
+                    layerMask, QueryTriggerInteraction.Collide))
+            {
+                end = hit.point;
+                if (bulletImpactPrefab)
+                    Instantiate(bulletImpactPrefab, hit.point, Quaternion.LookRotation(hit.normal));
+
+                var target = hit.collider.GetComponentInParent<IDamageable>();
+                target?.TryDealDamage(weaponData.BaseDamage, DamageType.Normal);
+            }
+
+            OnShootEvent?.Invoke(origin, end);
         }
 
-        OnShootEvent?.Invoke();
+        cooldown = weaponData.FireInterval;
+
 
         currentAmmo--;
         if (currentAmmo == 0)

@@ -13,11 +13,11 @@ MonoBehaviour:
   m_Name: WeaponData_Sniper
   m_EditorClassIdentifier: 
   displayName: Sniper
-  baseAmmo: 30
-  reloadTime: 2
-  baseDamage: 7
-  fireRate: 5
-  attackRange: 20
+  baseAmmo: 5
+  reloadTime: 2.6
+  baseDamage: 25
+  fireRate: 1.2
+  attackRange: 40
   recoil: 0
   bulletSpeed: 20
   spreadAngle: 0
