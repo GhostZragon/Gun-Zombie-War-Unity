@@ -1,166 +1,169 @@
 using System;
 using UnityEngine;
+using UnityEngine.AI;
 
 [DisallowMultipleComponent]
 public sealed class EnemyController : MonoBehaviour, IDamageable
 {
-    [SerializeField, Min(0f)] private float maxHealth = 10f;
-    [SerializeField, Min(0f)] private float moveSpeed = 1f;
-    [SerializeField] private Vector3 moveDirection;
-
+    [SerializeField] private EnemyData data;
     [SerializeField] private ParticleSystem bloodHitPrefab;
+    [SerializeField] private Animator animator;
+    // TODO: Handle by manager
+    public Transform target;
+    public Transform[] waypoints;
 
-    private const float RetargetInterval = 1f;
-    private Transform target;
-    private float timeUntilRetarget;
-    public Vector3 MoveDestination { get; private set; }
+    [SerializeField, Min(0.01f)] private float knockbackDuration = 0.12f;
+    private HitReactionState hitReaction;
 
+    private Collider body;
+    private NavMeshAgent agent;
     private Vector3 spawnPosition;
     private float despawnDistanceSquared;
+
+    public EnemyData Data => data;
+    public PlayerHealthController TargetHealth { get; private set; }
+    public StateMachine Machine { get; } = new StateMachine();
+    public IEnemyMover Mover { get; private set; }
+    [SerializeField, Range(0f, 1f)] private float hitTime = 0.3f;
+    public float HitTime => hitTime;
+    public EnemyAnimator Visuals { get; private set; }
+    public PatrolState Patrol { get; private set; }
+    public ChaseState Chase { get; private set; }
+    public AttackState Attack { get; private set; }
+    public DeadState Dead { get; private set; }
+    public float CurrentHealth { get; private set; }
+    public bool IsDead => Machine.Current == Dead;
+    public bool WasDefeated { get; private set; }
 
     public event Action<float, DamageType> OnApplyDamage;
     public event Action<EnemyController> OnKilled;
 
-    public Vector3 MoveDirection => moveDirection;
-    public float MoveSpeed => moveSpeed;
-    public float CurrentHealth { get; private set; }
-    public EnemyState CurrentState { get; private set; } = EnemyState.Moving;
-    public IMoveAction MoveAction { get; set; } = new LinearMoveAction();
-    public IAttackAction AttackAction { get; set; }
-    public bool IsDead => CurrentState == EnemyState.Dead;
-    public bool WasDefeated { get; private set; }
+    private void Awake()
+    {
+        body = GetComponent<Collider>();
+        agent = GetComponent<NavMeshAgent>();
+        Mover = GetComponent<IEnemyMover>();
+        if (Mover == null)
+            Mover = agent ? new NavMeshEnemyMover(agent) : new LinearEnemyMover(transform);
+        Visuals = new EnemyAnimator(animator);
+        Patrol = new PatrolState(this);
+        Chase = new ChaseState(this);
+        Attack = new AttackState(this);
+        hitReaction = new HitReactionState(this);
+        Dead = new DeadState(this);
+    }
 
     private void OnEnable()
     {
-        CurrentHealth = maxHealth;
-        CurrentState = EnemyState.Moving;
+        if (!data)
+        {
+            Debug.LogError("EnemyData is missing", this);
+            enabled = false;
+            return;
+        }
+
+        CurrentHealth = data.BaseHp;
         WasDefeated = false;
+        if (body) body.enabled = true;
+        if (agent) agent.enabled = true;
+        TargetHealth = target ? target.GetComponentInParent<PlayerHealthController>() : null;
+        Visuals.Reset();
+        Mover.Init(data.BaseMoveSpeed);
+        Patrol.Reset();
+        Machine.ChangeState(Patrol);
     }
 
     public void Init(Transform target, float despawnDistance = 0f)
     {
         this.target = target;
-        timeUntilRetarget = RetargetInterval;
-        RefreshDirection();
+        TargetHealth = target ? target.GetComponentInParent<PlayerHealthController>() : null;
         spawnPosition = transform.position;
         despawnDistanceSquared = despawnDistance * despawnDistance;
     }
 
-    private void RefreshDirection()
-    {
-        var position = transform.position;
-        var destination = target ? target.position : position;
-        destination.y = position.y;
-        MoveDestination = destination;
-        moveDirection = (destination - position).normalized;
-        if (moveDirection != Vector3.zero)
-            transform.rotation = Quaternion.LookRotation(moveDirection);
-    }
-
     private void Update()
     {
-        var deltaTime = GameTime.DeltaTime;
-        if (IsDead || deltaTime <= 0f)
+        if (!IsDead && despawnDistanceSquared > 0f &&
+            (transform.position - spawnPosition).sqrMagnitude >= despawnDistanceSquared)
         {
+            Kill();
             return;
         }
 
-        timeUntilRetarget -= deltaTime;
-        if (timeUntilRetarget <= 0f)
-        {
-            timeUntilRetarget += RetargetInterval;
-            RefreshDirection();
-        }
-
-        switch (CurrentState)
-        {
-            case EnemyState.Idle:
-                CurrentState = EnemyState.Moving;
-                break;
-            case EnemyState.Moving:
-                if (AttackAction?.CanExecuteAttack(this) == true)
-                {
-                    CurrentState = EnemyState.Attack;
-                }
-                else
-                {
-                    MoveAction?.ExecuteMove(this, deltaTime);
-                    if (transform.position == MoveDestination)
-                        moveDirection = Vector3.zero;
-                    if (despawnDistanceSquared > 0f &&
-                        (transform.position - spawnPosition).sqrMagnitude >= despawnDistanceSquared)
-                        Kill(false);
-                }
-                break;
-            case EnemyState.Attack:
-                if (AttackAction?.CanExecuteAttack(this) == true)
-                {
-                    AttackAction.ExecuteAttack(this, deltaTime);
-                }
-                else
-                {
-                    FinishAttack();
-                }
-                break;
-        }
+        Machine.Tick();
+        if (!IsDead) Visuals.SetMoving(Mover.Velocity.sqrMagnitude > 0.001f);
     }
 
-    public void FinishAttack()
+    public float DistanceToTarget()
     {
-        if (CurrentState == EnemyState.Attack)
+        if (!target || (TargetHealth && TargetHealth.IsDead))
         {
-            CurrentState = EnemyState.Moving;
+            return float.PositiveInfinity;
         }
+        Vector3 offset = target.position - transform.position;
+
+        if (agent != null && Mathf.Abs(offset.y) > agent.height)
+        {
+            return float.PositiveInfinity;
+        }
+        offset.y = 0f;
+        return offset.magnitude;
     }
 
-    public bool TryDealDamage(float damage, DamageType damageType = DamageType.Normal)
+    public bool CanAttack()
     {
-        if (IsDead || CurrentHealth <= 0f)
+        return TargetHealth != null && data.BaseAttackSpeed > 0f 
+            && DistanceToTarget() <= data.BaseAttackRange 
+            && (!agent || !agent.isOnNavMesh || !agent.Raycast(target.position, out _));
+    }
+
+    public void TakeDamage(float amount) => TryDealDamage(DamageFactory.Create(amount));
+
+    public bool TryDealDamage(DamageData damage)
+    {
+        if (IsDead || CurrentHealth <= 0f || damage.Amount <= 0f)
         {
+            Debug.Log("Enemy is dead, cannot deal damage", gameObject);
             return false;
         }
-
-        CurrentHealth = Mathf.Max(0f, CurrentHealth - damage);
-        try
+        CurrentHealth = Mathf.Max(0f, CurrentHealth - damage.Amount);
+        if (bloodHitPrefab != null && body != null)
         {
-            if (damage > 0f && bloodHitPrefab && TryGetComponent(out Collider body))
-                Instantiate(bloodHitPrefab, body.bounds.center, Quaternion.identity);
-
-            OnApplyDamage?.Invoke(damage, damageType);
-            // TODO: Apply on-hit effects from weapon data to surviving targets.
-        }
-        finally
-        {
-            if (CurrentHealth <= 0f)
-            {
-                Kill(true);
-            }
+            Instantiate(bloodHitPrefab, body.bounds.center, Quaternion.identity);
         }
 
+        if (CurrentHealth <= 0f)
+        {
+            WasDefeated = true;
+            Machine.ChangeState(Dead);
+
+            // disable moving and collider
+            if (body) body.enabled = false;
+            if (agent) agent.enabled = false;
+        }
+        else
+        {
+            // TODO: Route explosion hits to a ragdoll state with get-up recovery.
+            hitReaction.React(damage, knockbackDuration);
+        }
+        OnApplyDamage?.Invoke(damage.Amount, damage.Type);
         return true;
     }
 
     public void Kill()
     {
-        Kill(false);
-    }
-
-    private void Kill(bool wasDefeated)
-    {
-        if (IsDead)
-        {
-            return;
-        }
-
+        if (IsDead) return;
         CurrentHealth = 0f;
-        CurrentState = EnemyState.Dead;
-        WasDefeated = wasDefeated;
-        gameObject.SetActive(false);
-        OnKilled?.Invoke(this);
+        Machine.ChangeState(Dead);
+        Despawn();
     }
 
-    public Vector3 GetVelocity()
+    internal void Despawn()
     {
-        return moveDirection * moveSpeed;
+        gameObject.SetActive(false);
+        if (OnKilled != null) OnKilled(this);
+        else Destroy(gameObject);
     }
+
+    public Vector3 GetVelocity() => Mover.Velocity;
 }

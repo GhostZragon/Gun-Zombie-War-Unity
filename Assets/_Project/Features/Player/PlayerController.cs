@@ -7,6 +7,7 @@ public sealed class PlayerController : MonoBehaviour
 {
     [SerializeField] private InputReader inputReader;
     [SerializeField] private SoldierVisual soldierVisual;
+    [SerializeField] private ParticleSystem hitParticlePrefab;
 
     private PlayerMovement movement;
     private PlayerHealthController health;
@@ -18,6 +19,16 @@ public sealed class PlayerController : MonoBehaviour
         movement = GetComponent<PlayerMovement>();
         health = GetComponent<PlayerHealthController>();
         health.OnDeath += HandleDeath;
+        health.OnDamaged += HandleDamage;
+
+    }
+
+    private void HandleDamage(float obj)
+    {
+        if (hitParticlePrefab)
+        {
+            Instantiate(hitParticlePrefab,transform.position + Vector3.up, Quaternion.identity);
+        }
     }
 
     private void OnDestroy()

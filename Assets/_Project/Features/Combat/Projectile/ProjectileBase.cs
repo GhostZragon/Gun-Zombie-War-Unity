@@ -11,7 +11,7 @@ public abstract class ProjectileBase : MonoBehaviour
 
     private Rigidbody body;
     private Vector3 startPosition;
-    private Vector3 moveDirection;
+    protected Vector3 MoveDirection { get; private set; }
     private Action<ProjectileBase> onFinished;
     private bool isInFlight;
 
@@ -35,7 +35,7 @@ public abstract class ProjectileBase : MonoBehaviour
         Damage = damageOverride ?? damage;
         flightRange = rangeOverride ?? destroyDistance;
         startPosition = transform.position;
-        moveDirection = direction.normalized;
+        MoveDirection = direction.normalized;
         this.onFinished = onFinished;
         this.moveSpeed = speed;
         isInFlight = true;
@@ -55,7 +55,7 @@ public abstract class ProjectileBase : MonoBehaviour
             return;
         }
         float fixedDeltaTime = GameTime.FixedDeltaTime;
-        body.MovePosition(position + moveDirection * moveSpeed * fixedDeltaTime);
+        body.MovePosition(position + MoveDirection * moveSpeed * fixedDeltaTime);
     }
 
     private void OnTriggerEnter(Collider other)

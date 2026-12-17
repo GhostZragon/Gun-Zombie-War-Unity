@@ -37,7 +37,7 @@ public class EnemySpawner : MonoBehaviour
 
     private void Update()
     {
-        float deltaTime = GameTime.DeltaTime;
+        float deltaTime = Time.deltaTime;
         if (CanSpawnEnemy())
         {
             UpdateSpawnTimer(deltaTime);

@@ -12,6 +12,7 @@ public class WeaponData : ScriptableObject
     [SerializeField, Min(0f)] private float baseDamage = 10f;
     [SerializeField, Min(0.01f)] private float fireRate = 5f;
     [SerializeField, Min(0f)] private float attackRange = 20f;
+    [SerializeField, Min(0f)] private float knockbackDistance = 0.3f;
     [SerializeField, Min(0f)] private float recoil = 1f;
 
     [Header("Projectile")]
@@ -31,6 +32,7 @@ public class WeaponData : ScriptableObject
     public float BaseDamage => baseDamage;
     public float FireRate => fireRate;
     public float AttackRange => attackRange;
+    public float KnockbackDistance => knockbackDistance;
     public float Recoil => recoil;
 
     public float BulletSpeed => bulletSpeed;

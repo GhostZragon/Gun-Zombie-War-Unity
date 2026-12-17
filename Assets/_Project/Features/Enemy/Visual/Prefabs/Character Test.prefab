@@ -180,6 +180,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ac3b9fe47f624e77a70c63e40a992abe, type: 3}
   m_Name:
   m_EditorClassIdentifier:
-  maxHealth: 10
-  moveSpeed: 3
-  moveDirection: {x: 0, y: 0, z: 0}
+  data: {fileID: 11400000, guid: 9a8d5251956174f469d2294901201eb0, type: 2}
+  target: {fileID: 0}
+  waypoints: []

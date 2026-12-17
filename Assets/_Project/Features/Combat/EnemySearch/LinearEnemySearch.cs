@@ -20,6 +20,7 @@ public class LinearEnemySearch : MonoBehaviour, IEnemySearchStrategy
             float distanceSquared = (candidate.position - position).sqrMagnitude;
             if (distanceSquared > nearestSquared) continue;
 
+            if (candidate.TryGetComponent(out EnemyController enemy) && enemy.IsDead) continue;
             nearestSquared = distanceSquared;
             nearest = candidate.gameObject;
         }

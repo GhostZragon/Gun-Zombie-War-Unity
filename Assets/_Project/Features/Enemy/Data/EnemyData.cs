@@ -25,6 +25,15 @@ public sealed class EnemyData : ScriptableObject
     [SerializeField, BoxGroup("Base Stats"), MinValue(0f)]
     private float baseMoveSpeed = 1f;
 
+    [SerializeField, BoxGroup("Base Stats"), MinValue(0f)]
+    private float detectRange = 20f;
+
+    [SerializeField, BoxGroup("Base Stats"), Range(0f, 1f)]
+    [Tooltip("Fraction of knockback distance resisted. 1 prevents all displacement.")]
+    private float knockbackResistance;
+
+    public float KnockbackResistance => Mathf.Clamp01(knockbackResistance);
+    public float DetectRange => detectRange;
     public string EnemyId => enemyId;
     public string DisplayName => displayName;
     public float BaseHp => baseHp;

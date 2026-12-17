@@ -98,7 +98,8 @@ public sealed class Weapon : MonoBehaviour
                     Instantiate(bulletImpactPrefab, hit.point, Quaternion.LookRotation(hit.normal));
 
                 var target = hit.collider.GetComponentInParent<IDamageable>();
-                target?.TryDealDamage(weaponData.BaseDamage, DamageType.Normal);
+                target?.TryDealDamage(DamageFactory.FromBullet(
+                    weaponData.BaseDamage, direction, weaponData.KnockbackDistance));
             }
 
             OnShootEvent?.Invoke(origin, end);

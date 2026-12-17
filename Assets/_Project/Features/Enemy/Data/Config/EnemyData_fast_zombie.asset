@@ -13,10 +13,10 @@ MonoBehaviour:
   m_Name: EnemyData_fast_zombie
   m_EditorClassIdentifier: 
   enemyId: fast_zombie
-  displayName: None
-  baseHp: 10
+  displayName: Speeder Zombie
+  baseHp: 5
   baseAttack: 10
   baseDefense: 1
   baseAttackRange: 10
   baseAttackSpeed: 1
-  baseMoveSpeed: 1
+  baseMoveSpeed: 3.5
