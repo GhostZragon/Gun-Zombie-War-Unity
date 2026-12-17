@@ -8,6 +8,8 @@ public sealed class EnemyController : MonoBehaviour, IDamageable
     [SerializeField, Min(0f)] private float moveSpeed = 1f;
     [SerializeField] private Vector3 moveDirection;
 
+    [SerializeField] private ParticleSystem bloodHitPrefab;
+
     private const float RetargetInterval = 1f;
     private Transform target;
     private float timeUntilRetarget;
@@ -121,6 +123,9 @@ public sealed class EnemyController : MonoBehaviour, IDamageable
         CurrentHealth = Mathf.Max(0f, CurrentHealth - damage);
         try
         {
+            if (damage > 0f && bloodHitPrefab && TryGetComponent(out Collider body))
+                Instantiate(bloodHitPrefab, body.bounds.center, Quaternion.identity);
+
             OnApplyDamage?.Invoke(damage, damageType);
             // TODO: Apply on-hit effects from weapon data to surviving targets.
         }
