@@ -27,6 +27,7 @@ public class Gameplay : MonoBehaviour
 
     private void OnDestroy()
     {
+        if (AudioController.Instance) AudioController.Instance.StopResultSound();
         if (levelManager)
             levelManager.GameStateChanged -= OnGameStateChanged;
 
@@ -58,6 +59,8 @@ public class Gameplay : MonoBehaviour
                 gameplayView.Hide();
                 bool victory = state == GameState.Complete;
                 AudioController.Instance?.StopMusic();
+                AudioController.Instance?.PlayResultSound(
+                    victory ? SoundName.GP_Victory : SoundName.GP_Defeat);
                 var config = UIManager.instance.Config;
                 resultView.ShowResult(victory ? config.Victory : config.Defeat, victory);
                 break;
@@ -87,6 +90,7 @@ public class Gameplay : MonoBehaviour
             return;
         LoadingService.Instance.LoadScene(scene).Forget();
         loading = true;
+        AudioController.Instance?.StopResultSound();
         HideViews();
     }
 

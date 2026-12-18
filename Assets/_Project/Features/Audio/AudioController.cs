@@ -26,7 +26,10 @@ public class AudioController : MonoSingleton<AudioController>
     public bool IsSoundEnabled => !IsMuteSound;
     public bool IsMusicEnabled => !IsMuteMusic;
 
+    private readonly List<AudioSource> spatialSources = new List<AudioSource>();
+    private int nextSpatialSource;
     private AudioSource musicSource;
+    private AudioSource resultSource;
     private const string SETTING_MUTEMUSIC_KEY = "settingMuteMusic";
     private const string SETTING_MUTESOUND_KEY = "settingMuteSound";
     private float musicVolume;
@@ -87,7 +90,10 @@ public class AudioController : MonoSingleton<AudioController>
 
     private void ApplySoundSetting()
     {
+        if (resultSource) resultSource.mute = IsMuteSound;
         foreach (var src in soundSources)
+            src.mute = IsMuteSound;
+        foreach (var src in spatialSources)
             src.mute = IsMuteSound;
     }
 
@@ -127,14 +133,14 @@ public class AudioController : MonoSingleton<AudioController>
             Debug.LogWarning($"[AudioController] Music clip is missing for {soundName}.", this);
             return;
         }
-        PlayMusic(clip, musicAsset.volume);
+        PlayMusic(clip, musicAsset.volume, false, musicAsset.delay);
     }
 
-    // =========================
-    // Overloads: Play by AudioClip
-    // =========================
 
     public void PlayMusic(AudioClip clip, float volume = 1f, bool restartIfSameClip = false)
+        => PlayMusic(clip, volume, restartIfSameClip, 0f);
+
+    private void PlayMusic(AudioClip clip, float volume, bool restartIfSameClip, float delay)
     {
         LogDebug($"PlayMusic requested: clip={(clip != null ? clip.name : "null")}, volume={volume}.");
         if (musicSource == null || clip == null || !TryLoadAudioClip(clip, clip.name))
@@ -142,7 +148,6 @@ public class AudioController : MonoSingleton<AudioController>
             return;
         }
 
-        // Nếu đang phát đúng clip đó và không muốn restart thì thôi
         if (!restartIfSameClip && musicSource.isPlaying && musicSource.clip == clip)
         {
             musicVolume = Mathf.Clamp01(volume);
@@ -156,9 +161,9 @@ public class AudioController : MonoSingleton<AudioController>
         musicVolume = Mathf.Clamp01(volume);
         musicSource.volume = IsMuteMusic ? 0f : musicVolume;
 
-        // Nếu mute thì vẫn có thể Play (volume=0) để sau unmute nghe tiếp
-        musicSource.Play();
-        LogDebug($"Music started: clip={clip.name}, volume={musicSource.volume}, isPlaying={musicSource.isPlaying}.");
+        if (delay > 0f) musicSource.PlayDelayed(delay);
+        else musicSource.Play();
+        LogDebug($"Music playback requested: clip={clip.name}, volume={musicSource.volume}, isPlaying={musicSource.isPlaying}.");
     }
 
     public void StopMusic()
@@ -168,6 +173,73 @@ public class AudioController : MonoSingleton<AudioController>
             musicSource.Stop();
             musicSource.clip = null;
         }
+    }
+
+    private float nextEnemyStepTime;
+
+    public void PlayEnemyFootstep(Vector3 position)
+    {
+        // Limit the entire crowd so footsteps cannot drown out combat.
+        if (Time.unscaledTime < nextEnemyStepTime || IsMuteSound) return;
+        nextEnemyStepTime = Time.unscaledTime + 0.18f;
+        PlaySound3D(SoundName.EnemyFootstep, position);
+    }
+
+    public void PlaySound3D(SoundName soundName, Vector3 position)
+    {
+        if (IsMuteSound || !assets) return;
+        var asset = assets.GetSound(soundName);
+        if (!asset)
+        {
+            Debug.LogWarning($"Missing sound configuration for {soundName}.", this);
+            return;
+        }
+
+        PlaySound3D(asset, position);
+    }
+
+    public void PlaySound3D(SoundAsset asset, Vector3 position)
+    {
+        if (IsMuteSound || !asset || !asset.IsContainAudioClips()) return;
+
+        var source = spatialSources.Find(candidate => !candidate.isPlaying);
+        if (!source && spatialSources.Count < Mathf.Max(1, maxSoundSources))
+        {
+            source = CreateSource($"3D Sound Source {spatialSources.Count}", false);
+            spatialSources.Add(source);
+        }
+        if (!source)
+        {
+            source = spatialSources[nextSpatialSource];
+            nextSpatialSource = (nextSpatialSource + 1) % spatialSources.Count;
+            source.Stop();
+        }
+
+        source.transform.position = position;
+        source.spatialBlend = asset.spatialBlend;
+        source.rolloffMode = asset.rolloffMode;
+        source.minDistance = asset.minDistance;
+        source.maxDistance = Mathf.Max(asset.minDistance, asset.maxDistance);
+        source.priority = asset.priority;
+        source.spread = asset.spread;
+        source.dopplerLevel = 0f;
+        source.pitch = UnityEngine.Random.Range(asset.pitchRange.x, asset.pitchRange.y);
+        PlaySoundAsset(source, asset);
+    }
+
+    public void PlayResultSound(SoundName soundName)
+    {
+        StopResultSound();
+        if (IsMuteSound || !assets) return;
+        var asset = assets.GetSound(soundName);
+        if (!asset || !asset.IsContainAudioClips()) return;
+        if (!resultSource) resultSource = CreateSource("Result Sound", false);
+        PlaySoundAsset(resultSource, asset);
+    }
+
+    public void StopResultSound()
+    {
+        if (resultSource) resultSource.Stop();
     }
 
     public void PlaySound(SoundName soundName)
@@ -180,11 +252,13 @@ public class AudioController : MonoSingleton<AudioController>
         }
 
         var soundAsset = assets.GetSound(soundName);
-        if (soundAsset == null || soundAsset.IsContainAudioClips() == false)
+        if (soundAsset == null)
         {
             Debug.LogWarning($"[AudioController] Sound clip is missing for {soundName}. Check SoundAssetConfigs.", this);
             return;
         }
+
+        if (!soundAsset.IsContainAudioClips()) return;
 
         // Cooldown check
         if (soundCooldowns.TryGetValue(soundName, out float lastTime))
@@ -198,7 +272,6 @@ public class AudioController : MonoSingleton<AudioController>
 
         soundCooldowns[soundName] = Time.unscaledTime;
 
-        // Find available AudioSource
         foreach (var source in soundSources)
         {
             if (!source.isPlaying)
@@ -208,7 +281,6 @@ public class AudioController : MonoSingleton<AudioController>
             }
         }
 
-        // All busy? Play on first source (optional)
         LogDebug($"All sound sources busy; reusing {soundSources[0].name} for {soundName}.");
         PlaySoundAsset(soundSources[0], soundAsset);
     }
@@ -228,7 +300,7 @@ public class AudioController : MonoSingleton<AudioController>
             0f,
             Mathf.Max(0f, audioClip.length - 0.01f));
 
-        if (startTime <= 0f)
+        if (startTime <= 0f && soundAsset.delay <= 0f)
         {
             source.volume = 1f;
             source.PlayOneShot(audioClip, soundAsset.volume);
@@ -239,8 +311,9 @@ public class AudioController : MonoSingleton<AudioController>
         source.clip = audioClip;
         source.time = startTime;
         source.volume = soundAsset.volume;
-        source.Play();
-        LogDebug($"Sound started: {soundAsset.soundName}, clip={audioClip.name}, source={source.name}, startTime={startTime}, volume={source.volume}, isPlaying={source.isPlaying}, listenerVolume={AudioListener.volume}, listenerPaused={AudioListener.pause}.");
+        if (soundAsset.delay > 0f) source.PlayDelayed(soundAsset.delay);
+        else source.Play();
+        LogDebug($"Sound playback requested: {soundAsset.soundName}, clip={audioClip.name}, source={source.name}, startTime={startTime}, volume={source.volume}, isPlaying={source.isPlaying}, listenerVolume={AudioListener.volume}, listenerPaused={AudioListener.pause}.");
     }
 
     public void PlaySound(AudioClip clip, float volume = 1f)

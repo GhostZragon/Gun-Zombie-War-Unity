@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8c38effbe84f43739bfb69260f7b5c25, type: 3}
+  m_Name: AssaultRifleReload
+  m_EditorClassIdentifier:
+  soundName: 2127
+  clip: {fileID: 0}
+  isUsingClips: 1
+  clips:
+  - {fileID: 8300000, guid: 07d686cc025d46df8e753c2876426ec3, type: 3}
+  - {fileID: 8300000, guid: c193e93ace0e488c9889a96d91a6cb09, type: 3}
+  volume: 0.78
+  startTime: 0
+  spatialBlend: 0.2
+  minDistance: 17
+  maxDistance: 28
+  rolloffMode: 1
+  spread: 0
+  priority: 80
+  pitchRange: {x: 0.98, y: 1.02}

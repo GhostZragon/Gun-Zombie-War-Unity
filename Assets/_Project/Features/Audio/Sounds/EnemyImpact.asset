@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8c38effbe84f43739bfb69260f7b5c25, type: 3}
+  m_Name: EnemyImpact
+  m_EditorClassIdentifier: 
+  soundName: 2330
+  clip: {fileID: 0}
+  isUsingClips: 1
+  clips:
+  - {fileID: 8300000, guid: 3a18dc3ff6c1475281d764f3550575d4, type: 3}
+  - {fileID: 8300000, guid: 1d65954597f442f597667994188f42a7, type: 3}
+  - {fileID: 8300000, guid: 7ef77a8f9fa74a9ea781499fa0230776, type: 3}
+  volume: 0.43
+  delay: 0.035
+  startTime: 0
+  spatialBlend: 0.78
+  minDistance: 16
+  maxDistance: 32
+  rolloffMode: 1
+  spread: 15
+  priority: 95
+  pitchRange: {x: 0.96, y: 1.04}

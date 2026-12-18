@@ -19,6 +19,9 @@ public sealed class EnemyController : MonoBehaviour, IDamageable
     private NavMeshAgent agent;
     private Vector3 spawnPosition;
     private float despawnDistanceSquared;
+    [SerializeField, Min(0.1f)] private float stepDistance = 0.95f;
+    private float stepProgress;
+    private Vector3 lastStepPosition;
 
     public EnemyData Data => data;
     public PlayerHealthController TargetHealth { get; private set; }
@@ -66,6 +69,8 @@ public sealed class EnemyController : MonoBehaviour, IDamageable
 
         CurrentHealth = data.BaseHp;
         WasDefeated = false;
+        lastStepPosition = transform.position;
+        stepProgress = 0f;
         if (body) body.enabled = true;
         if (agent) agent.enabled = true;
         TargetHealth = target ? target.GetComponentInParent<PlayerHealthController>() : null;
@@ -93,7 +98,25 @@ public sealed class EnemyController : MonoBehaviour, IDamageable
         }
 
         Machine.Tick();
+        TickFootsteps();
         if (!IsDead) Visuals.SetMoving(Mover.Velocity.sqrMagnitude > 0.001f);
+    }
+
+    private void TickFootsteps()
+    {
+        Vector3 travel = transform.position - lastStepPosition;
+        lastStepPosition = transform.position;
+        if (GameTime.DeltaTime <= 0f || (Machine.Current != Patrol && Machine.Current != Chase))
+            return;
+        travel.y = 0f;
+        float stride = Mathf.Max(0.1f, stepDistance);
+        if (travel.sqrMagnitude > stride * stride) return;
+        stepProgress += travel.magnitude;
+        if (stepProgress < stride) return;
+        stepProgress -= stride;
+
+        if (DistanceToTarget() <= 8f && AudioController.Instance)
+            AudioController.Instance.PlayEnemyFootstep(transform.position);
     }
 
     public float DistanceToTarget()

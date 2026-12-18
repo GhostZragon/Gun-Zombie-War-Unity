@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8c38effbe84f43739bfb69260f7b5c25, type: 3}
+  m_Name: EnemyFootstep
+  m_EditorClassIdentifier:
+  soundName: 2340
+  clip: {fileID: 0}
+  isUsingClips: 1
+  clips:
+  - {fileID: 8300000, guid: a1caab3da91343408d5bf2b6fbe1b2cb, type: 3}
+  - {fileID: 8300000, guid: 28126ec9cb434c3990f585db4083d5e6, type: 3}
+  - {fileID: 8300000, guid: 95f7aa9430b2413281b160eb5de4237d, type: 3}
+  - {fileID: 8300000, guid: bb74c412399443ba99f884a3ef7d6a97, type: 3}
+  volume: 0.095
+  delay: 0
+  startTime: 0
+  spatialBlend: 1
+  minDistance: 16
+  maxDistance: 25
+  rolloffMode: 1
+  spread: 15
+  priority: 190
+  pitchRange: {x: 0.94, y: 1.04}

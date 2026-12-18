@@ -20,6 +20,9 @@ public sealed class AreaManager
     public void ClearCurrent()
     {
         if (cleared) return;
+        if (AudioController.Instance)
+            AudioController.Instance.PlaySound(SoundName.GP_TaskComplete);
+
         int next = CurrentIndex + 1;
         if (next >= level.GetAreaCount())
         {
@@ -34,6 +37,8 @@ public sealed class AreaManager
 
         cleared = true;
         entry.Init(player, EnterNextArea);
+        if (AudioController.Instance)
+            AudioController.Instance.PlaySound3D(SoundName.GP_GateOpen, gate.transform.position);
         gate.SetActive(false);
     }
 

@@ -13,6 +13,7 @@ public sealed class WeaponController : MonoBehaviour
     public event System.Action<Weapon> WeaponChanged;
 
     private bool tapRequested;
+    private Weapon lastEquipped;
 
     private void OnEnable()
     {
@@ -45,6 +46,7 @@ public sealed class WeaponController : MonoBehaviour
 
         UnsubscribeWeapon();
         currentWeapon = weapon;
+        lastEquipped = null;
         tapRequested = false;
         if (isActiveAndEnabled)
             BindWeapon();
@@ -55,16 +57,31 @@ public sealed class WeaponController : MonoBehaviour
     {
         if (currentWeapon)
         {
+            currentWeapon.ShotFired += PlayShotSound;
             currentWeapon.OnShootEvent += HandleShootEvent;
             currentWeapon.OnReloadEvent += HandleReloadEvent;
+            if (lastEquipped != currentWeapon)
+            {
+                lastEquipped = currentWeapon;
+                if (currentWeapon.Data && AudioController.Instance)
+                    AudioController.Instance.PlaySound3D(currentWeapon.Data.EquipSound, transform.position);
+            }
         }
 
         if (weaponVisual)
             weaponVisual.Show(currentWeapon ? currentWeapon.Data : null);
     }
 
+    private void PlayShotSound(Vector3 origin)
+    {
+        if (currentWeapon.Data && AudioController.Instance)
+            AudioController.Instance.PlaySound3D(currentWeapon.Data.ShotSound, origin);
+    }
+
     private void HandleReloadEvent()
     {
+        if (currentWeapon.Data && AudioController.Instance)
+            AudioController.Instance.PlaySound3D(currentWeapon.Data.ReloadSound, transform.position);
         if (soldierVisual)
             soldierVisual.PlayReload();
     }
@@ -79,6 +96,7 @@ public sealed class WeaponController : MonoBehaviour
     {
         if (currentWeapon)
         {
+            currentWeapon.ShotFired -= PlayShotSound;
             currentWeapon.OnShootEvent -= HandleShootEvent;
             currentWeapon.OnReloadEvent -= HandleReloadEvent;
         }

@@ -25,6 +25,15 @@ public class WeaponData : ScriptableObject
     [SerializeField] private GameObject visualPrefab;
     [SerializeField] private AnimatorOverrideController animationOverride;
 
+    [Header("Audio")]
+    [SerializeField] private SoundAsset shotSound;
+    [SerializeField] private SoundAsset reloadSound;
+    [SerializeField] private SoundAsset equipSound;
+
+    public SoundAsset ShotSound => shotSound;
+    public SoundAsset ReloadSound => reloadSound;
+    public SoundAsset EquipSound => equipSound;
+
     public string DisplayName => displayName;
     public int BaseAmmo => baseAmmo;
     public float ReloadTime => reloadTime;

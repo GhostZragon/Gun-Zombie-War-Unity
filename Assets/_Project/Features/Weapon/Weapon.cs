@@ -21,6 +21,7 @@ public sealed class Weapon : MonoBehaviour
     public bool IsReloading => reloadRemaining > 0f;
 
     public event Action<Vector3, Vector3> OnShootEvent;
+    public event Action<Vector3> ShotFired;
     public event Action OnReloadEvent;
 
     private void Awake()
@@ -83,7 +84,7 @@ public sealed class Weapon : MonoBehaviour
         Vector3 origin = muzzle ? muzzle.position : originTransform.position;
         Vector3 forward = Vector3.ProjectOnPlane(directionTransform.forward, Vector3.up).normalized;
         int bulletPerShot = Mathf.Max(1, Data.BulletsPerShot);
-
+        bool playedImpact = false;
 
         for (int i = 0; i < bulletPerShot; i++)
         {
@@ -94,10 +95,17 @@ public sealed class Weapon : MonoBehaviour
                     layerMask, QueryTriggerInteraction.Collide))
             {
                 end = hit.point;
+                var target = hit.collider.GetComponentInParent<IDamageable>();
+                if (!playedImpact && AudioController.Instance)
+                {
+                    var impact = target is EnemyController ? SoundName.EnemyImpact : SoundName.BulletImpact;
+                    AudioController.Instance.PlaySound3D(impact, hit.point);
+                    playedImpact = true;
+                }
+
                 if (bulletImpactPrefab)
                     Instantiate(bulletImpactPrefab, hit.point, Quaternion.LookRotation(hit.normal));
 
-                var target = hit.collider.GetComponentInParent<IDamageable>();
                 target?.TryDealDamage(DamageFactory.FromBullet(
                     weaponData.BaseDamage, direction, weaponData.KnockbackDistance));
             }
@@ -105,6 +113,7 @@ public sealed class Weapon : MonoBehaviour
             OnShootEvent?.Invoke(origin, end);
         }
 
+        ShotFired?.Invoke(origin);
         cooldown = weaponData.FireInterval;
 
 

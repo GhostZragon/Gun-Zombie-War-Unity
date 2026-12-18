@@ -75,7 +75,11 @@ public sealed class AttackState : IState
             {
                 hitChecked = true;
                 if (e.CanAttack())
+                {
+                    if (AudioController.Instance)
+                        AudioController.Instance.PlaySound3D(SoundName.EnemyAttack, e.transform.position);
                     e.TargetHealth.TakeDamage(e.Data.BaseAttack);
+                }
             }
             swinging = progress < 1f;
             return;
@@ -158,6 +162,8 @@ public sealed class DeadState : IState
     {
         e.Mover.Stop();
         e.Visuals.PlayDeath();
+        if (e.WasDefeated && AudioController.Instance)
+            AudioController.Instance.PlaySound3D(SoundName.EnemyHit, e.transform.position);
         e.Dissolve.Play(e.Despawn);
     }
 

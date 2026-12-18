@@ -25,3 +25,6 @@ MonoBehaviour:
   icon: {fileID: 0}
   visualPrefab: {fileID: 8071030255495311348, guid: c6ddaa37537f27e45bd8157d4d715ffb, type: 3}
   animationOverride: {fileID: 22100000, guid: 4b0d8c002c3744c2a4a32aa8b36066de, type: 2}
+  shotSound: {fileID: 11400000, guid: 8bc2067b4de84aa2a162c2265ababcf7, type: 2}
+  reloadSound: {fileID: 11400000, guid: 5fadc8e2e6944194878454e318e946e5, type: 2}
+  equipSound: {fileID: 11400000, guid: fce53f06de4944378cbbb5d939037767, type: 2}

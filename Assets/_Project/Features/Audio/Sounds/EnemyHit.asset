@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8c38effbe84f43739bfb69260f7b5c25, type: 3}
+  m_Name: EnemyHit
+  m_EditorClassIdentifier: 
+  soundName: 2300
+  clip: {fileID: 0}
+  isUsingClips: 1
+  clips:
+  - {fileID: 8300000, guid: d435ccb61b6f4d76b368ecd1a0e636fe, type: 3}
+  - {fileID: 8300000, guid: 918ea63f47654b8bb52795345a0fdca1, type: 3}
+  - {fileID: 8300000, guid: 312e6d68b1dd43c5b44991fba38e3f07, type: 3}
+  - {fileID: 8300000, guid: d82e7c8fdbc64f4ba766907612ddb984, type: 3}
+  - {fileID: 8300000, guid: 27a9a964bd194da89b534206028f3622, type: 3}
+  - {fileID: 8300000, guid: 105471b21434447aadae4d46d5f6b68b, type: 3}
+  volume: 0.65
+  delay: 0.2
+  startTime: 0
+  spatialBlend: 1
+  minDistance: 16
+  maxDistance: 32
+  rolloffMode: 1
+  spread: 15
+  priority: 100
+  pitchRange: {x: 1, y: 1}
