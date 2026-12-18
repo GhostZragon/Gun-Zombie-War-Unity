@@ -1,3 +1,4 @@
+using Cysharp.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -8,6 +9,7 @@ public class MainMenu : MonoBehaviour
     {
         mainMenuView = UIManager.instance.Get<UIMainMenuView>();
         mainMenuView.OnPlayClicked += EnterGame;
+        AudioController.Instance?.PlayMusic(SoundName.MS_MainMenu);
         mainMenuView.Show();
     }
 
@@ -22,6 +24,6 @@ public class MainMenu : MonoBehaviour
     private void EnterGame()
     {
         mainMenuView.Hide();
-        SceneManager.LoadScene(SceneNames.GAMEPLAY);
+        LoadingService.Instance.LoadScene(SceneNames.GAMEPLAY).Forget();
     }
 }

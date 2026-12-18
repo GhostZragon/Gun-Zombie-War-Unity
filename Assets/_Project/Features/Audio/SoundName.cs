@@ -1,0 +1,23 @@
+public enum SoundName
+{
+    Default = 0,
+    MS_MainMenu = -200,
+    MS_Combat = -100,
+    UI_ButtonClick = 1000,
+    UI_ButtonBack = 1005,
+    UI_PopupOpen = 1010,
+    UI_PopupClose = 1015,
+    UI_Toggle = 1020,
+    UI_Confirm = 1025,
+    UI_Cancel = 1030,
+    UI_Error = 1035,
+    UI_Countdown = 1040,
+    GP_Victory = 2000,
+    GP_Defeat = 2010,
+    GP_GameStart = 2020,
+    WeaponShot = 2100,
+    WeaponReload = 2110,
+    PlayerHit = 2200,
+    EnemyHit = 2300,
+    EnemyDeath = 2310,
+}

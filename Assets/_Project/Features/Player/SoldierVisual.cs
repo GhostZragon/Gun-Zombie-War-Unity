@@ -21,7 +21,7 @@ public class SoldierVisual : MonoBehaviour
     private static readonly int ReloadHash = Animator.StringToHash("Upper Layer.Reload State");
 
     private static readonly int DieHash =
-        Animator.StringToHash("Die");
+        Animator.StringToHash("Base Layer.Die");
 
     private static readonly string UpperLayerName = "Upper Layer";
     private bool deathAnimationStarted;
@@ -98,7 +98,7 @@ public class SoldierVisual : MonoBehaviour
             animator.SetLayerWeight(i, 0f);
         }
 
-        animator.SetTrigger(DieHash);
+        animator.CrossFadeInFixedTime(DieHash, 0.05f, 0, 0f);
     }
 
     private void Reset()

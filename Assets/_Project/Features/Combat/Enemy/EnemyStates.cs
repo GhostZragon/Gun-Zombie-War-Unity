@@ -151,20 +151,16 @@ public sealed class HitReactionState : IState
 public sealed class DeadState : IState
 {
     private readonly EnemyController e;
-    private float remaining;
+
     public DeadState(EnemyController enemy) => e = enemy;
-    public void Exit() { }
 
     public void Enter()
     {
         e.Mover.Stop();
         e.Visuals.PlayDeath();
-        remaining = 1.5f;
+        e.Dissolve.Play(e.Despawn);
     }
 
-    public void Tick()
-    {
-        remaining -= Time.deltaTime;
-        if (remaining <= 0f) e.Despawn();
-    }
+    public void Tick() { }
+    public void Exit() { }
 }

@@ -47,12 +47,13 @@ public sealed class EnemyAnimator
         return true;
     }
 
+    private static readonly int Dead = Animator.StringToHash("Base Layer.Dead");
+
     public void PlayDeath()
     {
         if (!animator) return;
+        hurtPending = false;
         SetMoving(false);
-        int dead = Animator.StringToHash("Base Layer.Dead");
-        if (animator.HasState(0, dead)) animator.Play(dead, 0, 0f);
-        else animator.Play("Base Layer.Idle", 0, 0f);
+        animator.Play(Dead, 0, 0f);
     }
 }

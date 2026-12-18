@@ -1,3 +1,4 @@
+using Cysharp.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -10,6 +11,7 @@ public class Gameplay : MonoBehaviour
 
     private void Start()
     {
+        AudioController.Instance?.PlayMusic(SoundName.MS_Combat);
         levelManager = LevelManager.Instance;
         var ui = UIManager.instance;
         gameplayView = ui.Get<UIGameplayView>();
@@ -55,30 +57,37 @@ public class Gameplay : MonoBehaviour
             case GameState.Failed:
                 gameplayView.Hide();
                 bool victory = state == GameState.Complete;
+                AudioController.Instance?.StopMusic();
                 var config = UIManager.instance.Config;
                 resultView.ShowResult(victory ? config.Victory : config.Defeat, victory);
                 break;
         }
     }
 
-    private void HandlePlayAgain() => LoadScene(SceneManager.GetActiveScene().name);
+    private void HandlePlayAgain()
+    {
+        LoadScene(SceneNames.GAMEPLAY);
+    }
 
     private void HandleNext()
     {
         if (!loading && levelManager.TryNextLevel())
+        {
             LoadScene(SceneNames.GAMEPLAY);
+        }
     }
 
-    private void HandleMenu() => LoadScene(SceneNames.MAIN_MENU);
-
+    private void HandleMenu()
+    {
+        LoadScene(SceneNames.MAIN_MENU);
+    }
     private void LoadScene(string scene)
     {
         if (loading)
             return;
-
+        LoadingService.Instance.LoadScene(scene).Forget();
         loading = true;
         HideViews();
-        SceneManager.LoadScene(scene);
     }
 
     private void HideViews()

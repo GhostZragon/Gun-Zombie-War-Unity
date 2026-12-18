@@ -73,7 +73,6 @@ public sealed class WeaponController : MonoBehaviour
     {
         if (weaponVisual) weaponVisual.PlayShot(origin, end);
         soldierVisual.PlayShoot();
-        // todo: handle audio
     }
 
     private void UnsubscribeWeapon()
