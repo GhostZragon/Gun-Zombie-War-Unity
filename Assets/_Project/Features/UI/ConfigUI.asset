@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0cdf0169114d49eeb1d6de042cd531a0, type: 3}
+  m_Name: ConfigUI
+  m_EditorClassIdentifier: 
+  prefabs:
+  - {fileID: 4537793196184537360, guid: f4547b55f7dbbdf41ac34de5fc252ffc, type: 3}
+  - {fileID: 2902485138347873415, guid: 77284e4f91704264cbef5f0f0ade6a21, type: 3}
+  - {fileID: 3156874361082872756, guid: c4a4a9a16e1f30042aa986da4df82eab, type: 3}
+  - {fileID: 5984935999957382233, guid: 2840ed39666c1cc4ea6cb0da9a52a46b, type: 3}
+  victory:
+    title: Victory
+    message: "Nice work, soldier!\nThe zombies took one look at you and ran.\nGuess who gets to chase them?"
+    color: {r: 0.24, g: 0.94, b: 0.38, a: 1}
+  defeat:
+    title: Defeat
+    message: "Keep your chin up, soldier.\nEvery round makes you stronger.\nYou've got this next time!"
+    color: {r: 1, g: 0.22, b: 0.22, a: 1}

@@ -19,6 +19,11 @@ public class PlayerHealthController : MonoBehaviour
         SetHealth(maxHealth);
     }
 
+    public void SetHealthView(PlayerHealthView playerHealthView)
+    {
+        this.view = playerHealthView;
+    }
+
     public void TakeDamage(float damage)
     {
         if (IsDead || damage <= 0f) return;

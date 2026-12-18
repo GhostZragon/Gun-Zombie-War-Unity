@@ -1,6 +1,5 @@
 using System;
 using UnityEngine;
-
 [DisallowMultipleComponent]
 [RequireComponent(typeof(PlayerMovement), typeof(PlayerHealthController))]
 public sealed class PlayerController : MonoBehaviour
@@ -11,16 +10,29 @@ public sealed class PlayerController : MonoBehaviour
 
     private PlayerMovement movement;
     private PlayerHealthController health;
+    private WeaponController weaponController;
 
     public event Action OnPlayerDied;
+
+    private WeaponControllerView weaponUI;
 
     private void Awake()
     {
         movement = GetComponent<PlayerMovement>();
         health = GetComponent<PlayerHealthController>();
+        weaponController = GetComponent<WeaponController>();
+
         health.OnDeath += HandleDeath;
         health.OnDamaged += HandleDamage;
 
+        var gameplayView = UIManager.instance.Get<UIGameplayView>();
+        if (gameplayView != null)
+        {
+            weaponUI = gameplayView.GetComponent<WeaponControllerView>();
+            health.SetHealthView(gameplayView.HealthView);
+
+            weaponUI.Bind(weaponController);
+        }
     }
 
     private void HandleDamage(float obj)
@@ -34,6 +46,7 @@ public sealed class PlayerController : MonoBehaviour
     private void OnDestroy()
     {
         health.OnDeath -= HandleDeath;
+        health.OnDamaged -= HandleDamage;
     }
 
     private void Start()
@@ -55,6 +68,8 @@ public sealed class PlayerController : MonoBehaviour
 
     private void OnDisable()
     {
+        if (weaponUI)
+            weaponUI.Unbind();
         if (inputReader)
             inputReader.SetInputEnable(false);
     }
@@ -66,6 +81,7 @@ public sealed class PlayerController : MonoBehaviour
             soldierVisual.PlayDeath();
 
         OnPlayerDied?.Invoke();
+        GlobalEvent.Publish(new PlayerDiedEvent());
     }
 
     private void Update()

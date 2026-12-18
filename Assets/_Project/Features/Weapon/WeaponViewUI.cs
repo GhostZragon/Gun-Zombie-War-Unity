@@ -16,15 +16,7 @@ public sealed class WeaponViewUI : MonoBehaviour
     [SerializeField] private Color lowAmmoColor = Color.red;
 
     private Color normalAmmoColor;
-    private bool isBound;
-
-    public event System.Action ReloadRequested;
-
-    public void RequestReload()
-    {
-        if (isBound)
-            ReloadRequested?.Invoke();
-    }
+    private Weapon boundWeapon;
 
     public void Bind(Weapon weapon)
     {
@@ -34,19 +26,23 @@ public sealed class WeaponViewUI : MonoBehaviour
             return;
         }
 
-        if (!isBound)
+        if (!ReferenceEquals(boundWeapon, null))
+            boundWeapon.StateChanged -= Refresh;
+        else
             normalAmmoColor = currentAmmoText.color;
 
-        isBound = true;
+        boundWeapon = weapon;
+        boundWeapon.StateChanged += Refresh;
         icon.sprite = weapon.Data.Icon;
         icon.enabled = icon.sprite != null;
         maxAmmoText.SetText("{0}", weapon.Data.BaseAmmo);
-        Refresh(weapon);
+        Refresh();
     }
 
-    public void Refresh(Weapon weapon)
+    private void Refresh()
     {
-        if (!isBound || !weapon || !weapon.Data)
+        var weapon = boundWeapon;
+        if (!weapon || !weapon.Data)
             return;
 
         currentAmmoText.SetText("{0}", weapon.CurrentAmmo);
@@ -56,12 +52,20 @@ public sealed class WeaponViewUI : MonoBehaviour
         reloadIndicator.SetActive(weapon.IsReloading);
     }
 
+    private void OnDestroy()
+    {
+        if (!ReferenceEquals(boundWeapon, null))
+            boundWeapon.StateChanged -= Refresh;
+    }
+
     public void Unbind()
     {
-        if (isBound)
+        if (!ReferenceEquals(boundWeapon, null))
+        {
+            boundWeapon.StateChanged -= Refresh;
+            boundWeapon = null;
             currentAmmoText.color = normalAmmoColor;
-
-        isBound = false;
+        }
         icon.sprite = null;
         icon.enabled = false;
         currentAmmoText.text = string.Empty;

@@ -23,6 +23,7 @@ public class SoldierVisual : MonoBehaviour
     private static readonly int DieHash =
         Animator.StringToHash("Die");
 
+    private static readonly string UpperLayerName = "Upper Layer";
     private bool deathAnimationStarted;
     private RuntimeAnimatorController defaultController;
 
@@ -78,7 +79,7 @@ public class SoldierVisual : MonoBehaviour
 
         // Automatic reload can start in the same frame as the last shot.
         animator.ResetTrigger(FireHash);
-        animator.CrossFadeInFixedTime(ReloadHash, 0.05f, animator.GetLayerIndex("Upper Layer"), 0f);
+        animator.CrossFadeInFixedTime(ReloadHash, 0.05f, animator.GetLayerIndex(UpperLayerName), 0f);
     }
 
     public void PlayDeath()

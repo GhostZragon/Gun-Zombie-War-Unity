@@ -24,13 +24,13 @@ public class DamageTextPresenter : MonoBehaviour
 
     private void DamageAppliedHandler(float damage, DamageType damageType)
     {
-        var service = damageTextService ?? DamageTextController.instance;
-        if (service == null)
+        var data = DamageTextData.FromWorld(spawnPoint.position, damage.ToString(), damageType);
+        if (damageTextService != null)
         {
+            damageTextService.CreateDamageText(data);
             return;
         }
 
-        var data = DamageTextData.FromWorld(spawnPoint.position, damage.ToString(), damageType);
-        service.CreateDamageText(data);
+        GlobalEvent.Publish(new ShowDamageTextEvent(data));
     }
 }

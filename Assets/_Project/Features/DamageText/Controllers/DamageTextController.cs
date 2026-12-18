@@ -68,6 +68,11 @@ public class DamageTextController : MonoBehaviour, IDamageTextService
         }
     }
 
+    private void HandleShowDamageText(ShowDamageTextEvent request)
+    {
+        CreateDamageText(request.Data);
+    }
+
     public void CreateDamageText(DamageTextData data)
     {
         if (!isShowDamageText) return;
@@ -84,11 +89,13 @@ public class DamageTextController : MonoBehaviour, IDamageTextService
     private void OnEnable()
     {
         // Project after camera movement, including Cinemachine's LateUpdate.
+        GlobalEvent.Subscribe<ShowDamageTextEvent>(HandleShowDamageText);
         Canvas.preWillRenderCanvases += UpdateWorldPositions;
     }
 
     private void OnDisable()
     {
+        GlobalEvent.Unsubscribe<ShowDamageTextEvent>(HandleShowDamageText);
         Canvas.preWillRenderCanvases -= UpdateWorldPositions;
         for (int i = activeViews.Count - 1; i >= 0; i--)
             ReleaseView(activeViews[i]);

@@ -9,8 +9,6 @@ public sealed class WeaponController : MonoBehaviour
     [Header("Character")]
     [SerializeField] private InputReader inputReader;
     [SerializeField] private SoldierVisual soldierVisual;
-    [Header("UI")]
-    [SerializeField] private WeaponViewUI weaponView;
     public Weapon CurrentWeapon => currentWeapon;
     public event System.Action<Weapon> WeaponChanged;
 
@@ -24,10 +22,9 @@ public sealed class WeaponController : MonoBehaviour
             enabled = false;
             return;
         }
-
+        // TODO: Add reload
         inputReader.Attack += RequestShot;
-        if (weaponView)
-            weaponView.ReloadRequested += Reload;
+
         BindWeapon();
     }
 
@@ -35,11 +32,6 @@ public sealed class WeaponController : MonoBehaviour
     {
         if (inputReader)
             inputReader.Attack -= RequestShot;
-        if (weaponView)
-        {
-            weaponView.ReloadRequested -= Reload;
-            weaponView.Unbind();
-        }
         UnsubscribeWeapon();
         if (weaponVisual)
             weaponVisual.Clear();
@@ -63,15 +55,12 @@ public sealed class WeaponController : MonoBehaviour
     {
         if (currentWeapon)
         {
-            currentWeapon.StateChanged += RefreshView;
             currentWeapon.OnShootEvent += HandleShootEvent;
             currentWeapon.OnReloadEvent += HandleReloadEvent;
         }
 
         if (weaponVisual)
             weaponVisual.Show(currentWeapon ? currentWeapon.Data : null);
-        if (weaponView)
-            weaponView.Bind(currentWeapon);
     }
 
     private void HandleReloadEvent()
@@ -91,16 +80,9 @@ public sealed class WeaponController : MonoBehaviour
     {
         if (currentWeapon)
         {
-            currentWeapon.StateChanged -= RefreshView;
             currentWeapon.OnShootEvent -= HandleShootEvent;
             currentWeapon.OnReloadEvent -= HandleReloadEvent;
         }
-    }
-
-    private void RefreshView()
-    {
-        if (weaponView)
-            weaponView.Refresh(currentWeapon);
     }
 
     private void RequestShot() => tapRequested = true;
