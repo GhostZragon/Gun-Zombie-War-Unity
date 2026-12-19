@@ -6,6 +6,8 @@ public class Gameplay : MonoBehaviour
     private LevelManager levelManager;
     private UIGameplayView gameplayView;
     private UIResultView resultView;
+    private EnemySpawner spawner;
+    private int levelKills;
     private bool loading;
 
     private void Start()
@@ -16,6 +18,9 @@ public class Gameplay : MonoBehaviour
         gameplayView = ui.Get<UIGameplayView>();
         resultView = ui.Get<UIResultView>();
 
+        spawner = levelManager.enemySpawner;
+        spawner.OnEnemyDefeated += OnEnemyDefeated;
+        gameplayView.SetKills(levelKills);
         levelManager.GameStateChanged += OnGameStateChanged;
         resultView.OnPlayAgainClicked += HandlePlayAgain;
         resultView.OnNextClicked += HandleNext;
@@ -29,6 +34,8 @@ public class Gameplay : MonoBehaviour
         if (AudioController.Instance) AudioController.Instance.StopResultSound();
         if (levelManager)
             levelManager.GameStateChanged -= OnGameStateChanged;
+        if (spawner)
+            spawner.OnEnemyDefeated -= OnEnemyDefeated;
 
         if (!resultView)
             return;
@@ -36,6 +43,12 @@ public class Gameplay : MonoBehaviour
         resultView.OnPlayAgainClicked -= HandlePlayAgain;
         resultView.OnNextClicked -= HandleNext;
         resultView.OnMenuClicked -= HandleMenu;
+    }
+
+    private void OnEnemyDefeated()
+    {
+        levelKills++;
+        gameplayView.SetKills(levelKills);
     }
 
     private void OnGameStateChanged(GameState state)
@@ -51,6 +64,7 @@ public class Gameplay : MonoBehaviour
             case GameState.Idle:
             case GameState.Playing:
                 resultView.Hide();
+                gameplayView.SetWave(levelManager.Areas.CurrentIndex + 1, levelManager.Current.GetAreaCount());
                 gameplayView.Show();
                 break;
             case GameState.Complete:

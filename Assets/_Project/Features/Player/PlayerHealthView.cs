@@ -1,5 +1,6 @@
 using DG.Tweening;
 using Sirenix.OdinInspector;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -7,10 +8,18 @@ public class PlayerHealthView : MonoBehaviour
 {
     [SerializeField] private Image healthFill;
     [SerializeField] private Image subHealthFill;
+    [SerializeField] private TMP_Text healthText;
 
     [SerializeField] private float mainDuration = 0.25f;
     [SerializeField] private float trailDelay = 0.4f;
     [SerializeField] private float trailDuration = 0.5f;
+
+    public void UpdateHealth(float current, float maximum)
+    {
+        if (healthText)
+            healthText.SetText("{0} / {1}", Mathf.CeilToInt(current), Mathf.CeilToInt(maximum));
+        UpdateHealth(current / maximum);
+    }
 
     public void UpdateHealth(float percent)
     {

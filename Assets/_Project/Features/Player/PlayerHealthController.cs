@@ -22,6 +22,8 @@ public class PlayerHealthController : MonoBehaviour
     public void SetHealthView(PlayerHealthView playerHealthView)
     {
         this.view = playerHealthView;
+        if (view)
+            view.UpdateHealth(CurrentHealth, maxHealth);
     }
 
     public void TakeDamage(float damage)
@@ -48,6 +50,6 @@ public class PlayerHealthController : MonoBehaviour
     {
         CurrentHealth = Mathf.Clamp(value, 0f, maxHealth);
         if (view)
-            view.UpdateHealth(CurrentHealth / maxHealth);
+            view.UpdateHealth(CurrentHealth, maxHealth);
     }
 }

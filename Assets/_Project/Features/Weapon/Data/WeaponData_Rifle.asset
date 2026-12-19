@@ -27,7 +27,7 @@ MonoBehaviour:
   spreadRecoverySpeed: 8
   movementSpreadMultiplier: 4.5
   bulletsPerShot: 1
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: d1427110795bfb24a9d4639f802ed05a, type: 3}
   visualPrefab: {fileID: 3436831003714233785, guid: 4d14db5be4f5971468da5579f7921dee, type: 3}
   animationOverride: {fileID: 22100000, guid: 36da3f77bfdd4564a1f53f460606a405, type: 2}
   shotSound: {fileID: 11400000, guid: a2b2cb7ed2764efb8994162b238850ec, type: 2}

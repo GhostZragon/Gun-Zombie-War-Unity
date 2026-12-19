@@ -72,11 +72,28 @@ public sealed class WeaponController : MonoBehaviour
         inputReader.PreviousWeapon += SwitchPreviousWeapon;
         SyncWeapon();
     }
-    // TODO: Add switch button ui
+
     public void SwitchNextWeapon() => SwitchRelative(1);
+
+    public WeaponSlot NextSlot
+    {
+        get
+        {
+            int index = FindRelativeIndex(1);
+            return index >= 0 && index != currentIndex ? weaponSlots[index] : null;
+        }
+    }
+
     private void SwitchPreviousWeapon() => SwitchRelative(-1);
 
     private void SwitchRelative(int step)
+    {
+        int index = FindRelativeIndex(step);
+        if (index >= 0)
+            SwitchWeapon(index);
+    }
+
+    private int FindRelativeIndex(int step)
     {
         int count = weaponSlots.Length;
         int index = currentIndex >= 0 && currentIndex < count ? currentIndex : (step > 0 ? -1 : 0);
@@ -86,9 +103,9 @@ public sealed class WeaponController : MonoBehaviour
             if (!weaponSlots[index]?.Data)
                 continue;
 
-            SwitchWeapon(index);
-            return;
+            return index;
         }
+        return -1;
     }
 
     public void SwitchWeapon(int index)
