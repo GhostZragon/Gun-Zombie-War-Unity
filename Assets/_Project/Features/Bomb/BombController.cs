@@ -11,9 +11,6 @@ public sealed class BombController : MonoBehaviour
     [SerializeField, Min(0f)] private float releaseHeight = 1.3f;
     [SerializeField] private LayerMask groundLayerMask;
 
-    private static readonly int ThrowTrigger = Animator.StringToHash("Throw");
-    private static readonly int FireTrigger = Animator.StringToHash("Fire");
-
     public bool IsThrowing { get; private set; }
 
     private SoldierVisual visual;
@@ -31,8 +28,6 @@ public sealed class BombController : MonoBehaviour
     private void OnDisable()
     {
         inputReader.Throw -= ThrowBomb;
-        if (IsThrowing && visual && visual.CharacterAnimator)
-            visual.CharacterAnimator.ResetTrigger(ThrowTrigger);
         EndThrow();
     }
 
@@ -49,8 +44,7 @@ public sealed class BombController : MonoBehaviour
         destination = target ? target.transform.position : GetForwardLandingPoint();
 
         IsThrowing = true;
-        animator.ResetTrigger(FireTrigger);
-        animator.SetTrigger(ThrowTrigger);
+        visual.PlayThrow();
     }
 
     private Vector3 GetForwardLandingPoint()

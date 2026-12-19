@@ -94,6 +94,6 @@ public sealed class PlayerController : MonoBehaviour
         movement.Tick(input, dt, weaponController ? weaponController.MoveSpeedMultiplier : 1f);
 
         if (soldierVisual)
-            soldierVisual.SetMovement(movement.MovementFactor);
+            soldierVisual.SetMovement(movement.MoveDirection);
     }
 }

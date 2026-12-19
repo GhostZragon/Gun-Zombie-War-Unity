@@ -3,7 +3,6 @@ using UnityEngine;
 public sealed class PlayerRotator : MonoBehaviour
 {
     [SerializeField] private Transform visual;
-    [SerializeField] private SoldierVisual soldierVisual;
     [SerializeField] private EnemySpawner enemySpawner;
     [SerializeField, Min(0f)] private float turnSpeed = 720f;
     [SerializeField, Min(0f)] private float searchRange = 15f;
@@ -23,7 +22,6 @@ public sealed class PlayerRotator : MonoBehaviour
 
         UpdateTarget(dt);
         bool aim = HasTarget;
-        soldierVisual.SetCombat(aim);
         Vector3 direction = aim ? CurrentTarget.position - transform.position : moveDirection;
         direction.y = 0f;
         if (direction.sqrMagnitude <= 0.0001f) return;
@@ -70,7 +68,6 @@ public sealed class PlayerRotator : MonoBehaviour
         lastSearchIssue = null;
         CurrentTarget = null;
         searchTimer = 0f;
-        if (soldierVisual) soldierVisual.SetCombat(false);
     }
 
     private void OnDrawGizmosSelected()

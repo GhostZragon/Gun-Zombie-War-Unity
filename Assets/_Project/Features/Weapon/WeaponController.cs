@@ -34,14 +34,14 @@ public sealed class WeaponController : MonoBehaviour
                 return 1f;
 
             // Keep movement steady between shots while the trigger is held.
-            return FireRequested ? slot.Data.FiringMoveSpeedMultiplier : 1f;
+            return isFiring && !IsThrowing ? slot.Data.FiringMoveSpeedMultiplier : 1f;
         }
     }
 
     private BombController bombController;
     private bool IsThrowing => bombController && bombController.IsThrowing;
-    private bool FireRequested => !IsThrowing &&
-        (tapRequested || inputReader.IsAttacking);
+    private bool isFiring;
+    private bool attackHeld;
     public event System.Action StateChanged;
 
     private bool tapRequested;
@@ -106,7 +106,8 @@ public sealed class WeaponController : MonoBehaviour
                 soldierVisual.CancelReload();
         }
 
-        tapRequested = false;
+        attackHeld = false;
+        SetFiring(false);
         currentIndex = index;
         equipRemaining = equipDuration;
         SyncWeapon();
@@ -143,10 +144,23 @@ public sealed class WeaponController : MonoBehaviour
         }
         if (weaponVisual)
             weaponVisual.Clear();
-        tapRequested = false;
+        attackHeld = false;
+        SetFiring(false);
     }
 
-    private void RequestShot() => tapRequested = true;
+    public void SetFiring(bool value)
+    {
+        isFiring = value;
+        if (!value) tapRequested = false;
+        if (soldierVisual) soldierVisual.SetAiming(value);
+    }
+
+    private void RequestShot()
+    {
+        if (IsThrowing || CurrentSlot?.IsReloading == true || equipRemaining > 0f) return;
+        tapRequested = true;
+        SetFiring(true);
+    }
 
     public void Reload()
     {
@@ -176,12 +190,24 @@ public sealed class WeaponController : MonoBehaviour
 
     private void FiringHandle()
     {
-        bool fireRequested = FireRequested;
-        tapRequested = false;
         var slot = CurrentSlot;
         float dt = GameTime.DeltaTime;
         if (!inputReader.IsEnabled || !slot?.Data || dt <= 0f)
+        {
+            if (isFiring) SetFiring(false);
+            attackHeld = false;
             return;
+        }
+
+        bool held = inputReader.IsAttacking;
+        if (held && !attackHeld) SetFiring(true);
+        if (!held && attackHeld && !tapRequested) SetFiring(false);
+        attackHeld = held;
+        if (tapRequested && (IsThrowing || slot.IsReloading || equipRemaining > 0f))
+        {
+            tapRequested = false;
+            if (!held) SetFiring(false);
+        }
 
         foreach (var weapon in weaponSlots)
             if (weapon != null && weapon.Cooldown > 0f)
@@ -208,8 +234,14 @@ public sealed class WeaponController : MonoBehaviour
             StateChanged?.Invoke();
         }
 
-        if (fireRequested && slot.Cooldown <= 0f && slot.CurrentAmmo > 0)
-            Shoot(slot);
+        if (!isFiring || !soldierVisual || !soldierVisual.IsAimReady) return;
+        if (IsThrowing || slot.Cooldown > 0f || slot.CurrentAmmo <= 0) return;
+
+        // Keep a short tap pending until the aim transition finishes.
+        bool singleTap = tapRequested && !held;
+        tapRequested = false;
+        Shoot(slot);
+        if (singleTap) SetFiring(false);
     }
 
     private void Shoot(WeaponSlot slot)

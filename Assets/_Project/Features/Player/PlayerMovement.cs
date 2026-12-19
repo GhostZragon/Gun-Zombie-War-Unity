@@ -17,6 +17,7 @@ public sealed class PlayerMovement : MonoBehaviour
     private float verticalSpeed;
 
     public float MovementFactor { get; private set; }
+    public Vector3 MoveDirection { get; private set; }
 
     private void Awake()
     {
@@ -31,6 +32,7 @@ public sealed class PlayerMovement : MonoBehaviour
     {
         currentMoveSpeed = moveSpeed;
         MovementFactor = 0f;
+        MoveDirection = Vector3.zero;
         verticalSpeed = 0f;
         distanceToStep = stepDistance * 0.35f;
     }
@@ -40,11 +42,11 @@ public sealed class PlayerMovement : MonoBehaviour
         float targetSpeed = moveSpeed * Mathf.Clamp01(speedMultiplier);
         currentMoveSpeed = Mathf.MoveTowards(currentMoveSpeed, targetSpeed, speedTransitionRate * dt);
 
-        Vector3 direction = GetMoveDirection(input);
+        MoveDirection = GetMoveDirection(input);
         ApplyGravity(dt);
         Vector3 before = transform.position;
-        controller.Move((direction * currentMoveSpeed + Vector3.up * verticalSpeed) * dt);
-        rotator.Rotate(direction, dt);
+        controller.Move((MoveDirection * currentMoveSpeed + Vector3.up * verticalSpeed) * dt);
+        rotator.Rotate(MoveDirection, dt);
 
         Vector3 travel = transform.position - before;
         travel.y = 0f;

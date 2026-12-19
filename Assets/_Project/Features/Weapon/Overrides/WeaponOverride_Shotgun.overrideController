@@ -9,9 +9,5 @@ AnimatorOverrideController:
   m_Name: WeaponOverride_Shotgun
   m_Controller: {fileID: 9100000, guid: 8bb0a83935a710a4287eb30d078c206d, type: 2}
   m_Clips:
-  - m_OriginalClip: {fileID: -9223175892696770778, guid: 826e405836721cf40be3809da0dc6364, type: 3}
-    m_OverrideClip: {fileID: -7620934768546458441, guid: 4779cd213d4f3d14c806ea5b630817f1, type: 3}
-  - m_OriginalClip: {fileID: -57794709565900691, guid: 84781f800961561439ffe31c702436b5, type: 3}
-    m_OverrideClip: {fileID: -1561750860778243614, guid: 9f48806bfc583234ebb98dcd73323854, type: 3}
   - m_OriginalClip: {fileID: -6546522387328717478, guid: 50f71b756bdde96479a87b69de66a397, type: 3}
     m_OverrideClip: {fileID: -392741443452813142, guid: 13df193d70211f14592969dc962d1e70, type: 3}
