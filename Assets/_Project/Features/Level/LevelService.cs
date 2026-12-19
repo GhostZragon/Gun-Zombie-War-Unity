@@ -6,6 +6,7 @@ public class LevelService : MonoBehaviour
     private class Area
     {
         public Transform spawnPoints;
+        public Transform itemSpawnPoints;
         public GameObject exitGate;
         public AreaTrigger entryTrigger;
     }
@@ -30,6 +31,7 @@ public class LevelService : MonoBehaviour
     public Transform GetPlayerSpawnPoint() => spawnPoint;
 
     public Transform GetEnemySpawns(int areaIndex) => areas[areaIndex].spawnPoints;
+    public Transform GetItemSpawns(int areaIndex) => areas[areaIndex].itemSpawnPoints;
     public GameObject GetExitGate(int areaIndex) => areas[areaIndex].exitGate;
     public AreaTrigger GetEntryTrigger(int areaIndex) => areas[areaIndex].entryTrigger;
 }

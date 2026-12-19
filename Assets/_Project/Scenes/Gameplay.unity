@@ -20,7 +20,7 @@ RenderSettings:
   m_FogDensity: 0.01
   m_LinearFogStart: 0
   m_LinearFogEnd: 300
-  m_AmbientSkyColor: {r: 0.212, g: 0.227, b: 0.259, a: 1}
+  m_AmbientSkyColor: {r: 0.09549664, g: 0.29636893, b: 0.6981132, a: 1}
   m_AmbientEquatorColor: {r: 0.114, g: 0.125, b: 0.133, a: 1}
   m_AmbientGroundColor: {r: 0.047, g: 0.043, b: 0.035, a: 1}
   m_AmbientIntensity: 1
@@ -652,8 +652,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   levelConfig: {fileID: 11400000, guid: cad73381a3643274e841aea24040c6f9, type: 2}
-  overrideLevelIndex: 0
-  levelIndexOverride: 0
+  overrideLevelIndex: 1
+  levelIndexOverride: 2
   player: {fileID: 1000049996}
   enemySpawner: {fileID: 1947600012}
 --- !u!1 &1714973296

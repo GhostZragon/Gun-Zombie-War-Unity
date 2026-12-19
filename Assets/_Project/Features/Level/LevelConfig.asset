@@ -13,5 +13,5 @@ MonoBehaviour:
   m_Name: LevelConfig
   m_EditorClassIdentifier: 
   scenePaths:
-  - Assets/_Project/Scenes/Level_01.unity
-  - Assets/_Project/Scenes/Level_02.unity
+  - Assets/_Project/Scenes/Level_03.unity
+  - Assets/_Project/Scenes/Level_04.unity
