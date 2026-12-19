@@ -223,7 +223,7 @@ public sealed class WeaponController : MonoBehaviour
 
         for (int i = 0; i < bulletPerShot; i++)
         {
-            Vector3 shootDir = weaponSpread.GetDirection(forward);
+            Vector3 shootDir = weaponSpread.HandleSpread(forward, i, bulletPerShot);
             Vector3 end = origin + shootDir * data.AttackRange;
             Debug.Log($"[WeaponController]: ori direction {forward} {shootDir}");
 

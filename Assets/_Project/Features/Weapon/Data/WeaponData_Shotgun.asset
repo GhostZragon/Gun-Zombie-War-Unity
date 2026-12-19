@@ -15,17 +15,17 @@ MonoBehaviour:
   displayName: Shotgun
   baseAmmo: 6
   reloadTime: 2.4
-  baseDamage: 14
+  baseDamage: 10
   fireRate: 2
   attackRange: 15
   recoil: 0
   bulletSpeed: 20
-  baseSpread: 5
-  maxSpread: 10
+  baseSpread: 4
+  maxSpread: 7
   spreadPerShot: 4
-  spreadRecoverySpeed: 6
-  movementSpreadMultiplier: 2.2
-  bulletsPerShot: 3
+  spreadRecoverySpeed: 12
+  movementSpreadMultiplier: 1.3
+  bulletsPerShot: 7
   icon: {fileID: 0}
   visualPrefab: {fileID: 8071030255495311348, guid: c6ddaa37537f27e45bd8157d4d715ffb, type: 3}
   animationOverride: {fileID: 22100000, guid: 4b0d8c002c3744c2a4a32aa8b36066de, type: 2}

@@ -11,15 +11,16 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 8c38effbe84f43739bfb69260f7b5c25, type: 3}
   m_Name: ShotgunShot
-  m_EditorClassIdentifier:
+  m_EditorClassIdentifier: 
   soundName: 2120
   clip: {fileID: 0}
   isUsingClips: 1
   clips:
-  - {fileID: 8300000, guid: 981bf1bb215446bea558810d231c1811, type: 3}
-  - {fileID: 8300000, guid: 1eca6843adb04446833d66534e3cd5f3, type: 3}
-  - {fileID: 8300000, guid: 563b6b0ea0e84f9d9672b91209c00a58, type: 3}
+  - {fileID: 8300000, guid: 5e00c8451ea2f524faf2f8a6aa900971, type: 3}
+  - {fileID: 8300000, guid: d4226b8c168232d41b75369019068706, type: 3}
+  - {fileID: 8300000, guid: bd67058a6079faf40b2dbfb35ea160b1, type: 3}
   volume: 0.36
+  delay: 0
   startTime: 0
   spatialBlend: 0.6
   minDistance: 17

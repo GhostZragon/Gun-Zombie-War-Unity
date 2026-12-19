@@ -11,11 +11,14 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 8c38effbe84f43739bfb69260f7b5c25, type: 3}
   m_Name: BulletImpact
-  m_EditorClassIdentifier:
+  m_EditorClassIdentifier: 
   soundName: 2111
   clip: {fileID: 8300000, guid: bc674f362fd9443bb44a10bac5c5d433, type: 3}
-  isUsingClips: 0
-  clips: []
+  isUsingClips: 1
+  clips:
+  - {fileID: 8300000, guid: 3a18dc3ff6c1475281d764f3550575d4, type: 3}
+  - {fileID: 8300000, guid: 1d65954597f442f597667994188f42a7, type: 3}
+  - {fileID: 8300000, guid: 7ef77a8f9fa74a9ea781499fa0230776, type: 3}
   volume: 0.27
   delay: 0.035
   startTime: 0

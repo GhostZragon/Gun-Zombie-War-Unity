@@ -40,10 +40,26 @@ public class WeaponSpread
         CurrentSpread = Mathf.Min(CurrentSpread + spreadPerShot, maxSpread);
     }
 
-    public Vector3 GetDirection(Vector3 direction)
+    private Vector3 GetDirection(Vector3 direction)
     {
         float angle = Random.Range(-EffectiveSpread, EffectiveSpread);
         return Quaternion.AngleAxis(angle, Vector3.up) * direction.normalized;
+    }
+
+    public Vector3 HandleSpread(Vector3 direction, int index, int count)
+    {
+        if (count <= 1)
+            return GetDirection(direction);
+
+        int hasCenter = count % 2;
+        if (hasCenter == 1 && index == 0)
+            return direction.normalized;
+
+        int sideIndex = index - hasCenter;
+        float spacing = 2f * EffectiveSpread / (count - 1);
+        float offset = sideIndex / 2 + (hasCenter == 1 ? 1f : 0.5f);
+        float angle = Mathf.Min(EffectiveSpread, (offset + Random.Range(-0.15f, 0.15f)) * spacing);
+        return Quaternion.AngleAxis(sideIndex % 2 == 0 ? -angle : angle, Vector3.up) * direction.normalized;
     }
 
     public void Reset()
