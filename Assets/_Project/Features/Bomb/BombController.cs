@@ -39,10 +39,6 @@ public sealed class BombController : MonoBehaviour
         var animator = visual.CharacterAnimator;
         if (!animator || !animator.isActiveAndEnabled) return;
 
-        var searcher = enemySpawner && enemySpawner.isActiveAndEnabled ? enemySpawner.Searcher : null;
-        var target = searcher ? searcher.FindNearest(player.position, maxPlaceDistance) : null;
-        destination = target ? target.transform.position : GetForwardLandingPoint();
-
         IsThrowing = true;
         visual.PlayThrow();
     }
@@ -60,6 +56,10 @@ public sealed class BombController : MonoBehaviour
     public void ReleaseBomb()
     {
         if (!IsThrowing || !isActiveAndEnabled || !player || !inputReader.IsEnabled || GameTime.Scale <= 0f) return;
+
+        var searcher = enemySpawner && enemySpawner.isActiveAndEnabled ? enemySpawner.Searcher : null;
+        var target = searcher ? searcher.FindNearest(player.position, maxPlaceDistance) : null;
+        destination = target ? target.transform.position : GetForwardLandingPoint();
 
         var animator = visual.CharacterAnimator;
         var hand = animator.isHuman ? animator.GetBoneTransform(HumanBodyBones.LeftHand) : null;

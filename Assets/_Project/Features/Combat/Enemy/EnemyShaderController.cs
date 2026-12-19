@@ -11,7 +11,9 @@ public class EnemyShaderController : MonoBehaviour
     [SerializeField, ColorUsage(true, true)] private Color flashColor = Color.white;
 
     [Header("Dissolve")]
-    [SerializeField] private float dissolveDelay = 0.5f;
+    [SerializeField] private float dissolveDelay => Random.Range(minDissolveDelay, maxDissolveDelay);
+    [SerializeField,Min(0.1f)] private float minDissolveDelay = 0.5f;
+    [SerializeField, Min(0.1f)] private float maxDissolveDelay = 0.5f;
     [SerializeField] private float dissolveDuration = 1.5f;
 
     private static readonly int FlashAmountID = Shader.PropertyToID("_FlashAmount");

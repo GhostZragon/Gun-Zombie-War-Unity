@@ -6,8 +6,6 @@ public class NormalProjectile : ProjectileBase
 
     protected override bool OnImpact(Collider other)
     {
-        var target = other.GetComponentInParent<IDamageable>();
-        return target != null && target.TryDealDamage(
-            DamageFactory.FromBullet(Damage, MoveDirection, knockbackDistance));
+        return false;
     }
 }

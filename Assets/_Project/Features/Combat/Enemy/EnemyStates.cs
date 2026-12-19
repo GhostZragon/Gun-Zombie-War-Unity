@@ -166,8 +166,9 @@ public sealed class DeadState : IState
         e.Mover.Stop();
 
         if (!e.WasDefeated) return;
-
-        e.Visuals.PlayDeath();
+        Vector3 velocity = e.GetVelocity();
+        //e.Ragdoll.EnableRagdoll(velocity);
+        //e.Visuals.PlayDeath();
 
         if (AudioController.Instance)
         {

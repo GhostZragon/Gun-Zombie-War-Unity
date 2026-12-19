@@ -276,7 +276,7 @@ public sealed class WeaponController : MonoBehaviour
                     Instantiate(bulletImpactPrefab, hit.point, Quaternion.LookRotation(hit.normal));
 
                 target?.TryDealDamage(DamageFactory.FromBullet(
-                    data.BaseDamage, shootDir, data.KnockbackDistance));
+                    data.BaseDamage, shootDir, hit.point, data.KnockbackDistance));
             }
 
             if (weaponVisual)

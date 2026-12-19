@@ -103,7 +103,7 @@ public class Bomb : MonoBehaviour
             float distance = Vector3.Distance(origin, hit.ClosestPoint(origin));
             float factor = CalculateFalloff(distance);
 
-            DamageData damageData = DamageFactory.FromExplosion(damage * factor, direction, knockbackDistance * factor);
+            DamageData damageData = DamageFactory.FromExplosion(damage * factor, direction, origin, knockbackDistance * factor);
             target.TryDealDamage(damageData);
         }
 

@@ -34,6 +34,7 @@ public sealed class EnemyController : MonoBehaviour, IDamageable
     public ChaseState Chase { get; private set; }
     public AttackState Attack { get; private set; }
     public EnemyShaderController ShaderController { get; private set; }
+    public RagdollController Ragdoll { get; private set; }
     public DeadState Dead { get; private set; }
     public float CurrentHealth { get; private set; }
     public bool IsDead => Machine.Current == Dead;
@@ -56,6 +57,7 @@ public sealed class EnemyController : MonoBehaviour, IDamageable
         hitReaction = new HitReactionState(this);
         Dead = new DeadState(this);
         ShaderController = GetComponent<EnemyShaderController>();
+        Ragdoll = GetComponentInChildren<RagdollController>();
     }
 
     private void OnEnable()
@@ -66,7 +68,6 @@ public sealed class EnemyController : MonoBehaviour, IDamageable
             enabled = false;
             return;
         }
-
         CurrentHealth = data.BaseHp;
         WasDefeated = false;
         lastStepPosition = transform.position;
@@ -82,6 +83,7 @@ public sealed class EnemyController : MonoBehaviour, IDamageable
 
     public void Init(Transform target, float despawnDistance = 0f)
     {
+        Ragdoll?.ResetRagdoll();
         this.target = target;
         TargetHealth = target ? target.GetComponentInParent<PlayerHealthController>() : null;
         spawnPosition = transform.position;
@@ -163,20 +165,43 @@ public sealed class EnemyController : MonoBehaviour, IDamageable
 
         if (CurrentHealth <= 0f)
         {
+            Vector3 lastVelocity = GetVelocity();
             WasDefeated = true;
             Machine.ChangeState(Dead);
-
             // disable moving and collider
             if (body) body.enabled = false;
             if (agent) agent.enabled = false;
+
+            PlayDeath(lastVelocity, damage);
         }
         else
         {
             // TODO: Route explosion hits to a ragdoll state with get-up recovery.
             hitReaction.React(damage, knockbackDuration);
         }
-        OnApplyDamage?.Invoke(damage.Amount, damage.Type);
+        OnApplyDamage?.Invoke(damage.Amount, damage.DamageType);
         return true;
+    }
+
+    private void PlayDeath(Vector3 velocity, DamageData damage)
+    {
+        Vector3 impulse = damage.Direction.normalized * 15f + Vector3.up * 4f;
+
+        Ragdoll.EnableRagdoll(velocity);
+        DamageType damageType = damage.DamageType;
+        switch (damageType)
+        {
+            case DamageType.Normal:
+            case DamageType.Bullet:
+            case DamageType.Critical:
+                Ragdoll.AddImpact(damage.HitPoint, impulse);
+                break;
+            case DamageType.Explosion:
+                Ragdoll.AddExplosion(damage.HitPoint, 15,5f);
+                break;
+            default:
+                break;
+        }
     }
 
     public void Kill()
