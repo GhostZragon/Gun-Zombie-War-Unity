@@ -91,9 +91,10 @@ public sealed class PlayerController : MonoBehaviour
             return;
 
         Vector2 input = Vector2.ClampMagnitude(inputReader.Direction, 1f);
-        movement.Tick(input, dt, weaponController ? weaponController.MoveSpeedMultiplier : 1f);
+        float speedMultiplier = weaponController ? weaponController.MoveSpeedMultiplier : 1f;
+        movement.Tick(input, dt, speedMultiplier);
 
         if (soldierVisual)
-            soldierVisual.SetMovement(movement.MoveDirection);
+            soldierVisual.SetMovement(movement.AnimationVelocity);
     }
 }

@@ -14,6 +14,7 @@ public sealed class PlayerRotator : MonoBehaviour
     private float searchTimer;
     private string lastSearchIssue;
     public Transform CurrentTarget { get; private set; }
+    public Transform Visual => visual;
     public bool HasTarget => CurrentTarget && CurrentTarget.gameObject.activeInHierarchy;
 
     public void Rotate(Vector3 moveDirection, float dt)

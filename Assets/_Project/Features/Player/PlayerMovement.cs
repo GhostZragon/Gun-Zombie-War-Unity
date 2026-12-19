@@ -18,6 +18,7 @@ public sealed class PlayerMovement : MonoBehaviour
 
     public float MovementFactor { get; private set; }
     public Vector3 MoveDirection { get; private set; }
+    public Vector2 AnimationVelocity { get; private set; }
 
     private void Awake()
     {
@@ -33,6 +34,7 @@ public sealed class PlayerMovement : MonoBehaviour
         currentMoveSpeed = moveSpeed;
         MovementFactor = 0f;
         MoveDirection = Vector3.zero;
+        AnimationVelocity = Vector2.zero;
         verticalSpeed = 0f;
         distanceToStep = stepDistance * 0.35f;
     }
@@ -53,6 +55,7 @@ public sealed class PlayerMovement : MonoBehaviour
         float distance = travel.magnitude;
         float actualSpeed = dt > 0f ? distance / dt : 0f;
         MovementFactor = moveSpeed > 0f ? Mathf.Clamp01(actualSpeed / moveSpeed) : 0f;
+        AnimationVelocity = CalculateAnimationVelocity(MoveDirection, MovementFactor);
 
         if (!controller.isGrounded || input.sqrMagnitude < 0.001f) return;
         distanceToStep -= distance;
@@ -61,6 +64,17 @@ public sealed class PlayerMovement : MonoBehaviour
         distanceToStep = Mathf.Max(0.1f, stepDistance);
         if (AudioController.Instance)
             AudioController.Instance.PlaySound3D(SoundName.Footstep, transform.position);
+    }
+
+    private Vector2 CalculateAnimationVelocity(Vector3 moveDirection, float movementFactor)
+    {
+        var local = rotator.Visual.InverseTransformDirection(moveDirection);
+        var maxAxis = Mathf.Max(Mathf.Abs(local.x), Mathf.Abs(local.z));
+        if (maxAxis <= 0f) return Vector2.zero;
+
+        Debug.Log($"[PlayerMovement {moveDirection} {movementFactor}]");
+        var scale = 2f * movementFactor / maxAxis;
+        return new Vector2(local.x, local.z) * scale;
     }
 
     private Vector3 GetMoveDirection(Vector2 input)

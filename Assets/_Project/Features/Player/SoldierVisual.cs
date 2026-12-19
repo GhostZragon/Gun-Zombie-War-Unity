@@ -52,16 +52,12 @@ public class SoldierVisual : MonoBehaviour
         if (layer >= 0 && animator.GetCurrentAnimatorStateInfo(layer).fullPathHash == AimHash) PlayUpperState(HoldHash);
     }
 
-    public void SetMovement(Vector3 moveDirection)
+    public void SetMovement(Vector2 velocity)
     {
         if (deathAnimationStarted) return;
 
-        var local = transform.InverseTransformDirection(moveDirection);
-
-        var maxAxis = Mathf.Max(Mathf.Abs(local.x), Mathf.Abs(local.z));
-        var scale = maxAxis > 0f ? 2f * moveDirection.magnitude / maxAxis : 0f;
-        animator.SetFloat(VelocityXHash, local.x * scale, movementDampTime, Time.deltaTime);
-        animator.SetFloat(VelocityZHash, local.z * scale, movementDampTime, Time.deltaTime);
+        animator.SetFloat(VelocityXHash, velocity.x, movementDampTime, Time.deltaTime);
+        animator.SetFloat(VelocityZHash, velocity.y, movementDampTime, Time.deltaTime);
     }
 
     public void SetAiming(bool value)
