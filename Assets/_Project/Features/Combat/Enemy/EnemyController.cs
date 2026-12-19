@@ -34,6 +34,7 @@ public sealed class EnemyController : MonoBehaviour, IDamageable
     public ChaseState Chase { get; private set; }
     public AttackState Attack { get; private set; }
     public EnemyDissolve Dissolve { get; private set; }
+    public EnemyFlashHurt FlashHurt { get; private set; }
     public DeadState Dead { get; private set; }
     public float CurrentHealth { get; private set; }
     public bool IsDead => Machine.Current == Dead;
@@ -56,6 +57,7 @@ public sealed class EnemyController : MonoBehaviour, IDamageable
         hitReaction = new HitReactionState(this);
         Dissolve = TryGetComponent(out EnemyDissolve effect) ? effect : gameObject.AddComponent<EnemyDissolve>();
         Dead = new DeadState(this);
+        FlashHurt = GetComponent<EnemyFlashHurt>();
     }
 
     private void OnEnable()

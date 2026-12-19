@@ -14,6 +14,7 @@ GameObject:
   - component: {fileID: 7753401081909183142}
   - component: {fileID: 7576052859534718081}
   - component: {fileID: 7254408627589848122}
+  - component: {fileID: 6261097962587359809}
   m_Layer: 0
   m_Name: Enemy Object
   m_TagString: Untagged
@@ -93,6 +94,7 @@ MonoBehaviour:
   target: {fileID: 0}
   waypoints: []
   knockbackDuration: 0.12
+  stepDistance: 0.95
   hitTime: 0.3
 --- !u!195 &7576052859534718081
 NavMeshAgent:
@@ -131,6 +133,20 @@ MonoBehaviour:
   dissolveMaterial: {fileID: 2100000, guid: 45657380b200446694202c48328788bc, type: 2}
   delay: 0.5
   duration: 1.5
+--- !u!114 &6261097962587359809
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3297380133790768818}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e40d4275a988f2f49a9eadb9e335949b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  target: {fileID: 6906203837682569082}
+  duration: 0.1
 --- !u!1 &7672850287459065328
 GameObject:
   m_ObjectHideFlags: 0
@@ -241,7 +257,7 @@ PrefabInstance:
     - target: {fileID: 4100917979952542564, guid: f99bbd0754201f448b27f0c455b92b76, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
-      objectReference: {fileID: 2100000, guid: d7d77da04302b644ba39b552f59dc398, type: 2}
+      objectReference: {fileID: 2100000, guid: 1e6d13a4f390a5f4c93bb0970601b263, type: 2}
     - target: {fileID: 4709359417053096467, guid: f99bbd0754201f448b27f0c455b92b76, type: 3}
       propertyPath: m_LocalRotation.x
       value: -0.022541506
@@ -270,6 +286,11 @@ PrefabInstance:
 --- !u!95 &2466936851678025364 stripped
 Animator:
   m_CorrespondingSourceObject: {fileID: 4972802055694576266, guid: f99bbd0754201f448b27f0c455b92b76, type: 3}
+  m_PrefabInstance: {fileID: 7439560520066612254}
+  m_PrefabAsset: {fileID: 0}
+--- !u!137 &6906203837682569082 stripped
+SkinnedMeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 4100917979952542564, guid: f99bbd0754201f448b27f0c455b92b76, type: 3}
   m_PrefabInstance: {fileID: 7439560520066612254}
   m_PrefabAsset: {fileID: 0}
 --- !u!4 &8420743029109492974 stripped

@@ -1,3 +1,4 @@
+using DG.Tweening;
 using UnityEngine;
 
 public sealed class PatrolState : IState
@@ -124,6 +125,7 @@ public sealed class HitReactionState : IState
         if (e.Machine.Current != this)
             e.Machine.ChangeState(this);
         e.Visuals.RequestHurt();
+        e.FlashHurt.Play();
     }
 
     public void Enter()
@@ -164,7 +166,11 @@ public sealed class DeadState : IState
         e.Visuals.PlayDeath();
         if (e.WasDefeated && AudioController.Instance)
             AudioController.Instance.PlaySound3D(SoundName.EnemyHit, e.transform.position);
-        e.Dissolve.Play(e.Despawn);
+        e.FlashHurt.Play();
+        DOVirtual.DelayedCall(1f, () =>
+        {
+            e.Dissolve.Play(e.Despawn);
+        });
     }
 
     public void Tick() { }
