@@ -13,6 +13,9 @@ Shader "CC0Shaders/Code/VoronoiDissolve"
         _NoiseScale("Noise Scale", Range(0.1, 500.0)) = 100.0
         [HDR] _EdgeColor("Edge Color", Color) = (0, 0, 0, 1)
         _EdgeWidth("Edge Width", Range(0.0, 1.0)) = 0.1
+
+        [HDR] _FlashColor("Flash Color", Color) = (1,1,1,1)
+        _FlashAmount("Flash Amount", Range(0,1)) = 0
     }
     SubShader
     {
@@ -35,6 +38,8 @@ Shader "CC0Shaders/Code/VoronoiDissolve"
             float _NoiseScale;
             float4 _EdgeColor;
             float _EdgeWidth;
+            float _FlashAmount;
+            float4 _FlashColor;
         CBUFFER_END
         
         inline float2 randomVector(float2 seed)
@@ -227,6 +232,7 @@ Shader "CC0Shaders/Code/VoronoiDissolve"
                 // Calculate final PBR-lit color.
                 float4 color = UniversalFragmentPBR(inputData, surfaceData);
                 color.rgb = MixFog(color.rgb, inputData.fogCoord);
+                color.rgb = lerp(color.rgb, _FlashColor.rgb, _FlashAmount);
                 
                 return color;
             }

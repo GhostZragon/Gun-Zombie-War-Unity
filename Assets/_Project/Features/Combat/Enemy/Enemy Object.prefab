@@ -222,11 +222,11 @@ PrefabInstance:
     - target: {fileID: 2844425842410863079, guid: ef281dc936a1ffb4c9f6d12678f8a4d5, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
-      objectReference: {fileID: 2100000, guid: 1e6d13a4f390a5f4c93bb0970601b263, type: 2}
+      objectReference: {fileID: 2100000, guid: a2904a0e3cf10954f9118460a672a811, type: 2}
     - target: {fileID: 2844425842410863081, guid: ef281dc936a1ffb4c9f6d12678f8a4d5, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
-      objectReference: {fileID: 2100000, guid: 5abac894b47ccef4f8c5421ef8ee8948, type: 2}
+      objectReference: {fileID: 2100000, guid: 45657380b200446694202c48328788bc, type: 2}
     m_RemovedComponents:
     - {fileID: 2844425842417663075, guid: ef281dc936a1ffb4c9f6d12678f8a4d5, type: 3}
     - {fileID: 2844425842397164097, guid: ef281dc936a1ffb4c9f6d12678f8a4d5, type: 3}
