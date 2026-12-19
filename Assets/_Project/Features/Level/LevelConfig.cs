@@ -4,31 +4,15 @@ using UnityEngine;
 [CreateAssetMenu(menuName = "Level/Level Config", fileName = "LevelConfig")]
 public sealed class LevelConfig : ScriptableObject
 {
-    [SerializeField] private GameObject[] levels = Array.Empty<GameObject>();
+    [SerializeField] private string[] scenePaths = Array.Empty<string>();
 
-    public int LevelCount => levels.Length;
+    public int LevelCount => scenePaths.Length;
 
-    public LevelService GetLevel(int index)
+    public string GetScenePath(int index)
     {
-        if (index < 0 || index >= levels.Length)
-            throw new ArgumentOutOfRangeException(nameof(index), index,
-                $"{name} contains {levels.Length} levels. Indices start at 0.");
+        if (index < 0 || index >= LevelCount)
+            throw new ArgumentOutOfRangeException(nameof(index), index, $"{name} contains {LevelCount} levels.");
 
-        var prefab = levels[index];
-        if (!prefab || !prefab.TryGetComponent<LevelService>(out var service))
-            throw new InvalidOperationException($"{name} [{index}] requires a prefab with LevelService on its root.");
-
-        return service;
+        return scenePaths[index];
     }
-
-#if UNITY_EDITOR
-    private void OnValidate()
-    {
-        for (int i = 0; i < levels.Length; i++)
-        {
-            if (levels[i] && !levels[i].TryGetComponent<LevelService>(out _))
-                Debug.LogError($"{name} [{i}] is missing LevelService on the prefab root.", this);
-        }
-    }
-#endif
 }

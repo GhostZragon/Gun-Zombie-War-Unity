@@ -73,6 +73,15 @@ public class SoldierVisual : MonoBehaviour
         animator.SetTrigger(FireHash);
     }
 
+    public void CancelReload()
+    {
+        if (!animator || deathAnimationStarted) return;
+
+        int layer = animator.GetLayerIndex(UpperLayerName);
+        if (layer >= 0)
+            animator.CrossFadeInFixedTime("Upper Layer.Empty", 0.05f, layer, 0f);
+    }
+
     public void PlayReload()
     {
         if (deathAnimationStarted) return;

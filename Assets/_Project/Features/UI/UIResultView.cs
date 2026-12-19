@@ -17,13 +17,13 @@ public class UIResultView : UIViewBase
     public event Action OnNextClicked;
     public event Action OnMenuClicked;
 
-    public void ShowResult(ConfigUI.ResultText result, bool victory)
+    public void ShowResult(ConfigUI.ResultText result, bool showNext)
     {
         title.text = result.title;
         title.color = result.color;
         message.text = result.message;
         message.color = result.color;
-        nextButton.gameObject.SetActive(victory);
+        nextButton.gameObject.SetActive(showNext);
         Show();
     }
 

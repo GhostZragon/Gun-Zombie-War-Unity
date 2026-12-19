@@ -63,7 +63,6 @@ GameObject:
   - component: {fileID: 2148167500647838486}
   - component: {fileID: 6590124826865407213}
   - component: {fileID: 6590124826865407214}
-  - component: {fileID: 427708998615690502}
   - component: {fileID: 1333841465500958587}
   - component: {fileID: 4187149923728091124}
   - component: {fileID: 608049026492736651}
@@ -88,6 +87,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 4396900583545548191}
+  - {fileID: 5381440012456759610}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!143 &6633908883861887202
@@ -129,6 +129,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   inputReader: {fileID: 11400000, guid: 9649d233c1864422bc5e276c57617f50, type: 2}
   soldierVisual: {fileID: 7211500653761120313}
+  hitParticlePrefab: {fileID: 0}
 --- !u!114 &6590124826865407213
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -139,10 +140,11 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: d2ff1a9f43cf4d4da47c0bc57ef88d32, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
+  m_Name: 
+  m_EditorClassIdentifier: 
   cameraTransform: {fileID: 0}
   moveSpeed: 5
+  stepDistance: 1.55
 --- !u!114 &6590124826865407214
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -153,8 +155,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: a48fdbbc73444e27be51f4f7b08907ba, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
+  m_Name: 
+  m_EditorClassIdentifier: 
   visual: {fileID: 4396900583545548191}
   soldierVisual: {fileID: 7211500653761120313}
   enemySpawner: {fileID: 0}
@@ -164,26 +166,6 @@ MonoBehaviour:
   drawGizmos: 1
   rangeColor: {r: 1, g: 1, b: 0, a: 1}
   targetColor: {r: 1, g: 0, b: 0, a: 1}
---- !u!114 &427708998615690502
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6970470382244805727}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 229d84b29b4f454d99468c83fb65ac12, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  weaponData: {fileID: 11400000, guid: 28b00b17fc584f62bb3f3a7431dbf536, type: 2}
-  originTransform: {fileID: 6430810315287819115}
-  directionTransform: {fileID: 4396900583545548191}
-  bulletImpactPrefab: {fileID: 8471034091332293650, guid: 9465321ce44ae3a4f87536e9b80d35b2, type: 3}
-  layerMask:
-    serializedVersion: 2
-    m_Bits: 1
-  currentAmmo: 0
 --- !u!114 &1333841465500958587
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -196,11 +178,21 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d83827409aee47de92ee196737ec49b4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  currentWeapon: {fileID: 427708998615690502}
+  weaponSlots:
+  - data: {fileID: 11400000, guid: 28b00b17fc584f62bb3f3a7431dbf536, type: 2}
+  - data: {fileID: 0}
+  currentIndex: 0
+  equipDuration: 0.3
   weaponVisual: {fileID: 4187149923728091124}
   inputReader: {fileID: 11400000, guid: 9649d233c1864422bc5e276c57617f50, type: 2}
   soldierVisual: {fileID: 7211500653761120313}
-  weaponView: {fileID: 0}
+  originTransform: {fileID: 6430810315287819115}
+  directionTransform: {fileID: 4396900583545548191}
+  layerMask:
+    serializedVersion: 2
+    m_Bits: 1
+  bulletImpactPrefab: {fileID: 8471034091332293650, guid: 9465321ce44ae3a4f87536e9b80d35b2, type: 3}
+  cameraShake: {fileID: 0}
 --- !u!114 &4187149923728091124
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -211,8 +203,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: bf2b7be25aaf44a3986d897a547a0071, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
+  m_Name: 
+  m_EditorClassIdentifier: 
   holder: {fileID: 1138831373162327068}
   soldierVisual: {fileID: 7211500653761120313}
 --- !u!114 &608049026492736651
@@ -260,6 +252,104 @@ Transform:
   m_Children: []
   m_Father: {fileID: 4396900583545548191}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &8533409016670479666
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 5381440012456759610}
+  - component: {fileID: 8278172090183514419}
+  - component: {fileID: 4024020004298355167}
+  m_Layer: 0
+  m_Name: Shooting Camer Shake
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &5381440012456759610
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8533409016670479666}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: -1.433, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 353796607562708375}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &8278172090183514419
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8533409016670479666}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 180ecf9b41d478f468eb3e9083753217, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  ImpulseDefinition:
+    ImpulseChannel: 1
+    ImpulseShape: 2
+    CustomImpulseShape:
+      serializedVersion: 2
+      m_Curve: []
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    ImpulseDuration: 0.2
+    ImpulseType: 0
+    DissipationRate: 0.25
+    RawSignal: {fileID: 0}
+    AmplitudeGain: 1
+    FrequencyGain: 1
+    RepeatMode: 0
+    Randomize: 1
+    TimeEnvelope:
+      AttackShape:
+        serializedVersion: 2
+        m_Curve: []
+        m_PreInfinity: 2
+        m_PostInfinity: 2
+        m_RotationOrder: 4
+      DecayShape:
+        serializedVersion: 2
+        m_Curve: []
+        m_PreInfinity: 2
+        m_PostInfinity: 2
+        m_RotationOrder: 4
+      AttackTime: 0
+      SustainTime: 0.2
+      DecayTime: 0.7
+      ScaleWithImpact: 1
+      HoldForever: 0
+    ImpactRadius: 100
+    DirectionMode: 0
+    DissipationMode: 2
+    DissipationDistance: 100
+    PropagationSpeed: 343
+  DefaultVelocity: {x: 0, y: -1, z: 0}
+--- !u!114 &4024020004298355167
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8533409016670479666}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ecc4164886043114f8f30f6154ac2aa4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1 &8547008290129102296
 GameObject:
   m_ObjectHideFlags: 0

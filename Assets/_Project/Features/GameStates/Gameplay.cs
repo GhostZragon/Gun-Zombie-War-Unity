@@ -1,6 +1,5 @@
 using Cysharp.Threading.Tasks;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 
 public class Gameplay : MonoBehaviour
 {
@@ -62,7 +61,7 @@ public class Gameplay : MonoBehaviour
                 AudioController.Instance?.PlayResultSound(
                     victory ? SoundName.GP_Victory : SoundName.GP_Defeat);
                 var config = UIManager.instance.Config;
-                resultView.ShowResult(victory ? config.Victory : config.Defeat, victory);
+                resultView.ShowResult(victory ? config.Victory : config.Defeat, victory && levelManager.HasNextLevel);
                 break;
         }
     }
@@ -74,7 +73,7 @@ public class Gameplay : MonoBehaviour
 
     private void HandleNext()
     {
-        if (!loading && levelManager.TryNextLevel())
+        if (!loading && !LoadingService.Instance.IsLoading && levelManager.TryNextLevel())
         {
             LoadScene(SceneNames.GAMEPLAY);
         }
@@ -86,12 +85,14 @@ public class Gameplay : MonoBehaviour
     }
     private void LoadScene(string scene)
     {
-        if (loading)
+        if (loading || LoadingService.Instance.IsLoading)
             return;
-        LoadingService.Instance.LoadScene(scene).Forget();
+
         loading = true;
         AudioController.Instance?.StopResultSound();
         HideViews();
+        // Single-mode transitions also unload the current additive level and its NavMesh.
+        LoadingService.Instance.LoadScene(scene).Forget();
     }
 
     private void HideViews()

@@ -20,7 +20,11 @@ MonoBehaviour:
   attackRange: 15
   recoil: 0
   bulletSpeed: 20
-  spreadAngle: 1
+  baseSpread: 5
+  maxSpread: 10
+  spreadPerShot: 4
+  spreadRecoverySpeed: 6
+  movementSpreadMultiplier: 2.2
   bulletsPerShot: 3
   icon: {fileID: 0}
   visualPrefab: {fileID: 8071030255495311348, guid: c6ddaa37537f27e45bd8157d4d715ffb, type: 3}

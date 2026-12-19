@@ -15,12 +15,17 @@ MonoBehaviour:
   displayName: Rifle
   baseAmmo: 30
   reloadTime: 2
-  baseDamage: 7
+  baseDamage: 3
   fireRate: 7
   attackRange: 25
+  knockbackDistance: 0.1
   recoil: 0
   bulletSpeed: 20
-  spreadAngle: 0.8
+  baseSpread: 0.55
+  maxSpread: 6.5
+  spreadPerShot: 1.8
+  spreadRecoverySpeed: 8
+  movementSpreadMultiplier: 4.5
   bulletsPerShot: 1
   icon: {fileID: 0}
   visualPrefab: {fileID: 3436831003714233785, guid: 4d14db5be4f5971468da5579f7921dee, type: 3}

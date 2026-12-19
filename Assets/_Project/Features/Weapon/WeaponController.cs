@@ -3,17 +3,56 @@ using UnityEngine;
 [DisallowMultipleComponent]
 public sealed class WeaponController : MonoBehaviour
 {
-    [Header("Weapon")]
-    [SerializeField] private Weapon currentWeapon;
+    [Header("Reference")]
+    [SerializeField] private WeaponSlot[] weaponSlots = { new WeaponSlot(), new WeaponSlot() };
+    [SerializeField, Min(0)] private int currentIndex;
+    [SerializeField, Min(0f)] private float equipDuration = 0.3f;
     [SerializeField] private WeaponVisual weaponVisual;
-    [Header("Character")]
     [SerializeField] private InputReader inputReader;
     [SerializeField] private SoldierVisual soldierVisual;
-    public Weapon CurrentWeapon => currentWeapon;
-    public event System.Action<Weapon> WeaponChanged;
+
+    [Header("Raycast")]
+    [SerializeField] private Transform originTransform;
+    [SerializeField] private Transform directionTransform;
+    [SerializeField] private LayerMask layerMask;
+    [SerializeField] private ParticleSystem bulletImpactPrefab;
+    [SerializeField] private CameraShake cameraShake;
+    private PlayerMovement movement;
+    private WeaponSpread weaponSpread;
+    private WeaponSlot equippedSlot;
+    private WeaponData equippedData;
+
+    public WeaponSlot CurrentSlot => currentIndex >= 0 && currentIndex < weaponSlots.Length
+        ? weaponSlots[currentIndex] : null;
+    public float MoveSpeedMultiplier
+    {
+        get
+        {
+            var slot = CurrentSlot;
+            if (!isActiveAndEnabled || !inputReader || !inputReader.IsEnabled ||
+                !slot?.Data || equipRemaining > 0f || slot.IsReloading || slot.CurrentAmmo <= 0)
+                return 1f;
+
+            // Keep movement steady between shots while the trigger is held.
+            return FireRequested ? slot.Data.FiringMoveSpeedMultiplier : 1f;
+        }
+    }
+
+    private bool FireRequested => tapRequested || inputReader.IsAttacking;
+    public event System.Action StateChanged;
 
     private bool tapRequested;
-    private Weapon lastEquipped;
+    private float equipRemaining;
+
+    private void Awake()
+    {
+        movement = GetComponent<PlayerMovement>();
+        foreach (var slot in weaponSlots)
+            if (slot?.Data)
+                slot.CurrentAmmo = slot.Data.BaseAmmo;
+
+        StateChanged?.Invoke();
+    }
 
     private void OnEnable()
     {
@@ -23,107 +62,205 @@ public sealed class WeaponController : MonoBehaviour
             enabled = false;
             return;
         }
-        // TODO: Add reload
-        inputReader.Attack += RequestShot;
 
-        BindWeapon();
+        inputReader.Attack += RequestShot;
+        inputReader.NextWeapon += SwitchNextWeapon;
+        inputReader.PreviousWeapon += SwitchPreviousWeapon;
+        SyncWeapon();
+    }
+    // TODO: Add switch button ui
+    public void SwitchNextWeapon() => SwitchRelative(1);
+    private void SwitchPreviousWeapon() => SwitchRelative(-1);
+
+    private void SwitchRelative(int step)
+    {
+        int count = weaponSlots.Length;
+        int index = currentIndex >= 0 && currentIndex < count ? currentIndex : (step > 0 ? -1 : 0);
+        for (int i = 0; i < count; i++)
+        {
+            index = (index + step + count) % count;
+            if (!weaponSlots[index]?.Data)
+                continue;
+
+            SwitchWeapon(index);
+            return;
+        }
+    }
+
+    public void SwitchWeapon(int index)
+    {
+        if (!isActiveAndEnabled || !inputReader.IsEnabled || GameTime.Scale <= 0f ||
+            equipRemaining > 0f || index == currentIndex ||
+            index < 0 || index >= weaponSlots.Length || !weaponSlots[index]?.Data)
+            return;
+
+        var previous = CurrentSlot;
+        if (previous != null && previous.IsReloading)
+        {
+            previous.ReloadRemaining = 0f;
+            if (soldierVisual)
+                soldierVisual.CancelReload();
+        }
+
+        tapRequested = false;
+        currentIndex = index;
+        equipRemaining = equipDuration;
+        SyncWeapon();
+    }
+
+    private void SyncWeapon()
+    {
+        var slot = CurrentSlot;
+        var data = slot?.Data;
+        bool changed = slot != equippedSlot || data != equippedData;
+
+        if (changed)
+        {
+            equippedSlot = slot;
+            equippedData = data;
+            weaponSpread = data ? data.CreateSpread() : null;
+            if (data && AudioController.Instance)
+                AudioController.Instance.PlaySound3D(data.EquipSound, transform.position);
+        }
+
+        if (weaponVisual)
+            weaponVisual.Show(data);
+        if (changed)
+            StateChanged?.Invoke();
     }
 
     private void OnDisable()
     {
         if (inputReader)
+        {
             inputReader.Attack -= RequestShot;
-        UnsubscribeWeapon();
+            inputReader.NextWeapon -= SwitchNextWeapon;
+            inputReader.PreviousWeapon -= SwitchPreviousWeapon;
+        }
         if (weaponVisual)
             weaponVisual.Clear();
         tapRequested = false;
-    }
-
-    public void SetWeapon(Weapon weapon)
-    {
-        if (ReferenceEquals(currentWeapon, weapon))
-            return;
-
-        UnsubscribeWeapon();
-        currentWeapon = weapon;
-        lastEquipped = null;
-        tapRequested = false;
-        if (isActiveAndEnabled)
-            BindWeapon();
-        WeaponChanged?.Invoke(currentWeapon);
-    }
-
-    private void BindWeapon()
-    {
-        if (currentWeapon)
-        {
-            currentWeapon.ShotFired += PlayShotSound;
-            currentWeapon.OnShootEvent += HandleShootEvent;
-            currentWeapon.OnReloadEvent += HandleReloadEvent;
-            if (lastEquipped != currentWeapon)
-            {
-                lastEquipped = currentWeapon;
-                if (currentWeapon.Data && AudioController.Instance)
-                    AudioController.Instance.PlaySound3D(currentWeapon.Data.EquipSound, transform.position);
-            }
-        }
-
-        if (weaponVisual)
-            weaponVisual.Show(currentWeapon ? currentWeapon.Data : null);
-    }
-
-    private void PlayShotSound(Vector3 origin)
-    {
-        if (currentWeapon.Data && AudioController.Instance)
-            AudioController.Instance.PlaySound3D(currentWeapon.Data.ShotSound, origin);
-    }
-
-    private void HandleReloadEvent()
-    {
-        if (currentWeapon.Data && AudioController.Instance)
-            AudioController.Instance.PlaySound3D(currentWeapon.Data.ReloadSound, transform.position);
-        if (soldierVisual)
-            soldierVisual.PlayReload();
-    }
-
-    private void HandleShootEvent(Vector3 origin, Vector3 end)
-    {
-        if (weaponVisual) weaponVisual.PlayShot(origin, end);
-        soldierVisual.PlayShoot();
-    }
-
-    private void UnsubscribeWeapon()
-    {
-        if (currentWeapon)
-        {
-            currentWeapon.ShotFired -= PlayShotSound;
-            currentWeapon.OnShootEvent -= HandleShootEvent;
-            currentWeapon.OnReloadEvent -= HandleReloadEvent;
-        }
     }
 
     private void RequestShot() => tapRequested = true;
 
     public void Reload()
     {
-        if (inputReader.IsEnabled && currentWeapon)
-            currentWeapon.Reload();
+        var slot = CurrentSlot;
+
+        if (!isActiveAndEnabled || !inputReader.IsEnabled || !slot?.Data ||
+            equipRemaining > 0f || slot.IsReloading || slot.CurrentAmmo >= slot.Data.BaseAmmo)
+            return;
+
+        slot.ReloadRemaining = slot.Data.ReloadTime;
+        if (!slot.IsReloading)
+            slot.CurrentAmmo = slot.Data.BaseAmmo;
+        if (AudioController.Instance)
+            AudioController.Instance.PlaySound3D(slot.Data.ReloadSound, transform.position);
+        if (soldierVisual)
+            soldierVisual.PlayReload();
+        StateChanged?.Invoke();
     }
 
     private void LateUpdate()
     {
-        if (!inputReader.IsEnabled)
+        weaponSpread?.SetMovementFactor(movement ? movement.MovementFactor : 0f);
+        weaponSpread?.Tick(Time.deltaTime);
+        FiringHandle();
+    }
+
+    private void FiringHandle()
+    {
+        bool fireRequested = FireRequested;
+        tapRequested = false;
+        var slot = CurrentSlot;
+        float dt = GameTime.DeltaTime;
+        if (!inputReader.IsEnabled || !slot?.Data || dt <= 0f)
+            return;
+
+        foreach (var weapon in weaponSlots)
+            if (weapon != null && weapon.Cooldown > 0f)
+                weapon.Cooldown = Mathf.Max(0f, weapon.Cooldown - dt);
+
+        equipRemaining = Mathf.Max(0f, equipRemaining - dt);
+        if (equipRemaining > 0f)
+            return;
+
+        // Returning to an empty magazine restarts the cancelled reload.
+        if (!slot.IsReloading && slot.CurrentAmmo == 0)
         {
-            tapRequested = false;
+            Reload();
             return;
         }
 
-        if (currentWeapon)
-            currentWeapon.Tick(tapRequested || inputReader.IsAttacking,
-                weaponVisual ? weaponVisual.Muzzle : null);
-        else if (currentWeapon is not null)
-            SetWeapon(null);
+        if (slot.IsReloading)
+        {
+            slot.ReloadRemaining = Mathf.Max(0f, slot.ReloadRemaining - dt);
+            if (slot.IsReloading)
+                return;
 
-        tapRequested = false;
+            slot.CurrentAmmo = slot.Data.BaseAmmo;
+            StateChanged?.Invoke();
+        }
+
+        if (fireRequested && slot.Cooldown <= 0f && slot.CurrentAmmo > 0)
+            Shoot(slot);
+    }
+
+    private void Shoot(WeaponSlot slot)
+    {
+        var data = slot.Data;
+        var muzzle = weaponVisual ? weaponVisual.Muzzle : null;
+        Vector3 origin = muzzle ? muzzle.position : originTransform.position;
+        Vector3 forward = Vector3.ProjectOnPlane(directionTransform.forward, Vector3.up).normalized;
+        int bulletPerShot = Mathf.Max(1, data.BulletsPerShot);
+        bool playedImpact = false;
+
+        for (int i = 0; i < bulletPerShot; i++)
+        {
+            Vector3 shootDir = weaponSpread.GetDirection(forward);
+            Vector3 end = origin + shootDir * data.AttackRange;
+            Debug.Log($"[WeaponController]: ori direction {forward} {shootDir}");
+
+            // Enemy hitboxes are triggers.
+            if (Physics.Raycast(origin, shootDir, out var hit, data.AttackRange,
+                    layerMask, QueryTriggerInteraction.Collide))
+            {
+                end = hit.point;
+                var target = hit.collider.GetComponentInParent<IDamageable>();
+                if (!playedImpact && AudioController.Instance)
+                {
+                    var impact = target is EnemyController ? SoundName.EnemyImpact : SoundName.BulletImpact;
+                    AudioController.Instance.PlaySound3D(impact, hit.point);
+                    playedImpact = true;
+                }
+
+                if (bulletImpactPrefab)
+                    Instantiate(bulletImpactPrefab, hit.point, Quaternion.LookRotation(hit.normal));
+
+                target?.TryDealDamage(DamageFactory.FromBullet(
+                    data.BaseDamage, shootDir, data.KnockbackDistance));
+            }
+
+            if (weaponVisual)
+                weaponVisual.PlayShot(origin, end);
+        }
+
+        if (cameraShake && data.ShakeIntensity > 0f)
+            cameraShake.Shake(data.ShakeIntensity);
+
+        weaponSpread.OnFire();
+
+        if (soldierVisual)
+            soldierVisual.PlayShoot();
+        if (AudioController.Instance)
+            AudioController.Instance.PlaySound3D(data.ShotSound, origin);
+
+        slot.Cooldown = data.FireInterval;
+        slot.CurrentAmmo--;
+        if (slot.CurrentAmmo == 0)
+            Reload();
+        else
+            StateChanged?.Invoke();
     }
 }

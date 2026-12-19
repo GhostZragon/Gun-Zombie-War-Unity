@@ -1,5 +1,7 @@
 using System;
+using Cysharp.Threading.Tasks;
 using Unity.AI.Navigation;
+using UnityEngine.SceneManagement;
 using UnityEngine;
 public enum GameState
 {
@@ -16,23 +18,33 @@ public class LevelManager : MonoSingleton<LevelManager>
     public event Action<GameState> GameStateChanged;
     public PlayerController player;
     public EnemySpawner enemySpawner;
-    public NavMeshSurface navMeshSurface;
 
     public LevelService Current { get; private set; }
     public AreaManager Areas { get; private set; }
 
-    public static int LevelIndex { get; private set; }
-    public static void SetLevel(int index) => LevelIndex = index;
+    public static int LevelIndex => selectedLevel ?? 0;
+    private static int? selectedLevel;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetSelection()
+    {
+        selectedLevel = null;
+    }
+
+    public static void SetLevel(int index)
+    {
+        selectedLevel = index;
+    }
 
     public GameState CurrentGameState => gameState;
-    public bool HasNextLevel => LevelIndex >= 0 && LevelIndex < levelConfig.LevelCount - 1;
+    public bool HasNextLevel => levelConfig && LevelIndex >= 0 && LevelIndex < levelConfig.LevelCount - 1;
 
     public bool TryNextLevel()
     {
         if (!HasNextLevel)
             return false;
 
-        LevelIndex++;
+        SetLevel(LevelIndex + 1);
         return true;
     }
 
@@ -86,41 +98,60 @@ public class LevelManager : MonoSingleton<LevelManager>
 
     private void Start()
     {
-        ChangeGameState(GameState.Init);
-        Create();
+        enemySpawner.AllowSpawned = false;
+        player.gameObject.SetActive(false);
+#if UNITY_EDITOR
+        if (overrideLevelIndex && !selectedLevel.HasValue)
+            SetLevel(levelIndexOverride);
+#endif
+        LoadLevelAsync().Forget();
     }
 
-    public void Create()
+    private async UniTask LoadLevelAsync()
     {
-        if(levelConfig == null)
+        try
         {
-            Debug.LogError("Level Config is null");
-            return;
-        }
+            if (!levelConfig)
+                throw new InvalidOperationException("Missing LevelConfig.");
 
-        // TODO: Add black screen and fade
-        int index = LevelIndex;
-#if UNITY_EDITOR
-        if (overrideLevelIndex)
-            index = levelIndexOverride;
-#endif
-        var levelPrefab = levelConfig.GetLevel(index);
-        if(levelPrefab == null)
+            string path = levelConfig.GetScenePath(LevelIndex);
+            if (string.IsNullOrEmpty(path) || SceneUtility.GetBuildIndexByScenePath(path) < 0)
+                throw new InvalidOperationException($"Level scene is missing from Build Settings: {path}");
+
+            var scene = SceneManager.GetSceneByPath(path);
+            if (!scene.isLoaded)
+            {
+                await SceneManager.LoadSceneAsync(path, LoadSceneMode.Additive);
+                if (!this) return;
+                scene = SceneManager.GetSceneByPath(path);
+            }
+
+            NavMeshSurface surface = null;
+            foreach (var root in scene.GetRootGameObjects())
+            {
+                if (root.TryGetComponent<LevelService>(out var level))
+                    Current = level;
+                if (root.TryGetComponent<NavMeshSurface>(out var navMesh))
+                    surface = navMesh;
+            }
+
+            if (!Current || !Current.GetPlayerSpawnPoint() || Current.GetAreaCount() == 0)
+                throw new InvalidOperationException($"Invalid level or missing player spawn in {path}");
+            if (!surface || !surface.isActiveAndEnabled || !surface.navMeshData)
+                throw new InvalidOperationException($"Missing baked NavMeshSurface in {path}");
+
+            var spawn = Current.GetPlayerSpawnPoint();
+            player.transform.SetPositionAndRotation(spawn.position, spawn.rotation);
+            player.gameObject.SetActive(true);
+            Areas = new AreaManager(Current, player.GetComponent<CharacterController>(), StartArea);
+            StartArea();
+        }
+        catch (Exception error)
         {
-            Debug.LogError("Level Prefab is null");
-            return;
+            if (!this) return;
+            Debug.LogException(error, this);
+            ChangeGameState(GameState.Failed);
         }
-        Current = Instantiate(levelPrefab);
-        navMeshSurface.BuildNavMesh();
-
-        Transform spawnPoint = Current.GetPlayerSpawnPoint();
-        player.transform.position = spawnPoint.transform.position;
-        player.transform.rotation = spawnPoint.transform.rotation;
-        player.gameObject.SetActive(true);
-
-        Areas = new AreaManager(Current, player.GetComponent<CharacterController>(), StartArea);
-        StartArea();
-        Debug.Log("[LevelManager] Start Game Level");
     }
 
     private void ChangeGameState(GameState newGameState)

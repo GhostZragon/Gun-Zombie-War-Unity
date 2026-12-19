@@ -30,8 +30,6 @@ public sealed class PlayerController : MonoBehaviour
         {
             weaponUI = gameplayView.GetComponent<WeaponControllerView>();
             health.SetHealthView(gameplayView.HealthView);
-
-            weaponUI.Bind(weaponController);
         }
     }
 
@@ -55,6 +53,8 @@ public sealed class PlayerController : MonoBehaviour
     }
     private void OnEnable()
     {
+        if (weaponUI)
+            weaponUI.Bind(weaponController);
         EnableControls();
     }
 
@@ -91,9 +91,9 @@ public sealed class PlayerController : MonoBehaviour
             return;
 
         Vector2 input = Vector2.ClampMagnitude(inputReader.Direction, 1f);
-        movement.Tick(input, dt);
+        movement.Tick(input, dt, weaponController ? weaponController.MoveSpeedMultiplier : 1f);
 
         if (soldierVisual)
-            soldierVisual.SetMovement(input.magnitude);
+            soldierVisual.SetMovement(movement.MovementFactor);
     }
 }

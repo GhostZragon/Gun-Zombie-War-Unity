@@ -3,24 +3,22 @@ using UnityEngine;
 public sealed class WeaponControllerView : MonoBehaviour
 {
     [SerializeField] private WeaponViewUI mainWeaponView;
-    [SerializeField] private WeaponViewUI subWeaponView;
-
     private WeaponController controller;
 
     public void Bind(WeaponController source)
     {
-        if (controller == source)
-            return;
         Unbind();
         controller = source;
-       Connect();
-            
+        if (isActiveAndEnabled)
+            Connect();
     }
 
     public void Unbind()
     {
         Disconnect();
         controller = null;
+        if (mainWeaponView)
+            mainWeaponView.Clear();
     }
 
     private void OnEnable() => Connect();
@@ -31,22 +29,22 @@ public sealed class WeaponControllerView : MonoBehaviour
         if (!controller)
             return;
 
-        controller.WeaponChanged += OnWeaponChanged;
-        OnWeaponChanged(controller.CurrentWeapon);
+        controller.StateChanged -= Refresh;
+        controller.StateChanged += Refresh;
+        Refresh();
     }
 
     private void Disconnect()
     {
-        if (!ReferenceEquals(controller, null))
-            controller.WeaponChanged -= OnWeaponChanged;
+        if (ReferenceEquals(controller, null))
+            return;
 
-        if (mainWeaponView)
-            mainWeaponView.Unbind();
+        controller.StateChanged -= Refresh;
     }
 
-    private void OnWeaponChanged(Weapon weapon)
+    private void Refresh()
     {
         if (mainWeaponView)
-            mainWeaponView.Bind(weapon);
+            mainWeaponView.Refresh(controller.CurrentSlot);
     }
 }

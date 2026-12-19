@@ -8,6 +8,8 @@ public sealed class InputReader : ScriptableObject
     private InputSystem_Actions actions;
 
     public event UnityAction Attack;
+    public event UnityAction NextWeapon;
+    public event UnityAction PreviousWeapon;
     public bool IsEnabled => actions != null && actions.Player.enabled;
     public Vector2 Direction => IsEnabled ? actions.Player.Move.ReadValue<Vector2>() : Vector2.zero;
     public bool IsAttacking => IsEnabled && actions.Player.Attack.IsPressed();
@@ -37,6 +39,8 @@ public sealed class InputReader : ScriptableObject
                 attack.ApplyBindingOverride(i, string.Empty);
         }
         attack.performed += _ => Attack?.Invoke();
+        actions.Player.Next.performed += _ => NextWeapon?.Invoke();
+        actions.Player.Previous.performed += _ => PreviousWeapon?.Invoke();
     }
 
     private void OnDisable()

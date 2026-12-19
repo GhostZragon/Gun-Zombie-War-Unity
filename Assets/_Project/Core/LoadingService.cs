@@ -18,9 +18,15 @@ public class LoadingService : MonoSingleton<LoadingService>
         {
             await TransitionService.Instance.FadeIn(fadeDuration);
 
-            await SceneManager.LoadSceneAsync(sceneName);
+            await SceneManager.LoadSceneAsync(sceneName, LoadSceneMode.Single);
 
             await UniTask.NextFrame();
+            if (sceneName == SceneNames.GAMEPLAY)
+            {
+                var manager = LevelManager.Instance;
+                if (manager)
+                    await UniTask.WaitUntil(() => !manager || manager.CurrentGameState != GameState.Init);
+            }
         }
         finally
         {

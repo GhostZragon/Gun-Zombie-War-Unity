@@ -1,12 +1,14 @@
+using DG.Tweening;
 using TMPro;
 using UnityEngine;
-using UnityEngine.UI;
-
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem.UI;
 
 public sealed class WeaponViewUI : MonoBehaviour
 {
+
     [Header("Weapon Info")]
-    [SerializeField] private Image icon;
+    [SerializeField] private TMP_Text gunNameText;
     [SerializeField] private TMP_Text currentAmmoText;
     [SerializeField] private TMP_Text maxAmmoText;
     [SerializeField] private GameObject reloadIndicator;
@@ -16,60 +18,63 @@ public sealed class WeaponViewUI : MonoBehaviour
     [SerializeField] private Color lowAmmoColor = Color.red;
 
     private Color normalAmmoColor;
-    private Weapon boundWeapon;
+    private int? displayedAmmo;
+    private bool initialized;
 
-    public void Bind(Weapon weapon)
+    public void Refresh(WeaponSlot slot)
     {
-        if (!weapon || !weapon.Data)
+        if (!slot?.Data)
         {
-            Unbind();
+            Clear();
             return;
         }
 
-        if (!ReferenceEquals(boundWeapon, null))
-            boundWeapon.StateChanged -= Refresh;
-        else
+        if (!initialized)
+        {
             normalAmmoColor = currentAmmoText.color;
+            initialized = true;
+        }
 
-        boundWeapon = weapon;
-        boundWeapon.StateChanged += Refresh;
-        icon.sprite = weapon.Data.Icon;
-        icon.enabled = icon.sprite != null;
-        maxAmmoText.SetText("{0}", weapon.Data.BaseAmmo);
-        Refresh();
-    }
-
-    private void Refresh()
-    {
-        var weapon = boundWeapon;
-        if (!weapon || !weapon.Data)
-            return;
-
-        currentAmmoText.SetText("{0}", weapon.CurrentAmmo);
-        float ratio = (float)weapon.CurrentAmmo / Mathf.Max(1, weapon.Data.BaseAmmo);
+        gunNameText.text = slot.Data.DisplayName;
+        maxAmmoText.SetText("{0}", slot.Data.BaseAmmo);
+        currentAmmoText.SetText("{0}", slot.CurrentAmmo);
+        float ratio = (float)slot.CurrentAmmo / Mathf.Max(1, slot.Data.BaseAmmo);
         float warning = Mathf.InverseLerp(lowAmmoThreshold, 0f, ratio);
         currentAmmoText.color = Color.Lerp(normalAmmoColor, lowAmmoColor, warning);
-        reloadIndicator.SetActive(weapon.IsReloading);
+        reloadIndicator.SetActive(slot.IsReloading);
+
+        if (displayedAmmo.HasValue && displayedAmmo != slot.CurrentAmmo)
+            PlayAmmoAnim(currentAmmoText);
+        displayedAmmo = slot.CurrentAmmo;
     }
 
-    private void OnDestroy()
+    public void Clear()
     {
-        if (!ReferenceEquals(boundWeapon, null))
-            boundWeapon.StateChanged -= Refresh;
-    }
-
-    public void Unbind()
-    {
-        if (!ReferenceEquals(boundWeapon, null))
-        {
-            boundWeapon.StateChanged -= Refresh;
-            boundWeapon = null;
+        displayedAmmo = null;
+        if (initialized)
             currentAmmoText.color = normalAmmoColor;
-        }
-        icon.sprite = null;
-        icon.enabled = false;
+        gunNameText.text = string.Empty;
         currentAmmoText.text = string.Empty;
         maxAmmoText.text = string.Empty;
         reloadIndicator.SetActive(false);
+    }
+
+    private void PlayAmmoAnim(TMP_Text ammoText)
+    {
+        ammoText.rectTransform.DOKill();
+        ammoText.rectTransform.localScale = Vector3.one;
+
+        ammoText.rectTransform.DOPunchScale(
+            Vector3.one * 0.15f,
+            0.15f,
+            vibrato: 1,
+            elasticity: 0f
+        );
+    }
+
+    private void OnDisable()
+    {
+        currentAmmoText.rectTransform.DOKill();
+        currentAmmoText.rectTransform.localScale = Vector3.one;
     }
 }
