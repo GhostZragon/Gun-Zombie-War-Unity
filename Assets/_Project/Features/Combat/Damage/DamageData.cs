@@ -24,4 +24,6 @@ public static class DamageFactory
     public static DamageData FromBullet(float amount, Vector3 direction, float knockbackDistance,
         DamageType type = DamageType.Normal)
         => new DamageData(amount, type, direction, knockbackDistance);
+    public static DamageData FromExplosion(float amount, Vector3 direction, float knockbackDistance, DamageType type = DamageType.Normal)
+    => new DamageData(amount, type, direction, knockbackDistance);
 }

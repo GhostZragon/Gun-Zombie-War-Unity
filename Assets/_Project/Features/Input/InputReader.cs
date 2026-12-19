@@ -8,6 +8,7 @@ public sealed class InputReader : ScriptableObject
     private InputSystem_Actions actions;
 
     public event UnityAction Attack;
+    public event UnityAction Throw;
     public event UnityAction NextWeapon;
     public event UnityAction PreviousWeapon;
     public bool IsEnabled => actions != null && actions.Player.enabled;
@@ -38,7 +39,9 @@ public sealed class InputReader : ScriptableObject
             if (attack.bindings[i].path == "<Touchscreen>/primaryTouch/tap")
                 attack.ApplyBindingOverride(i, string.Empty);
         }
+        
         attack.performed += _ => Attack?.Invoke();
+        actions.Player.Throw.performed += _ => Throw?.Invoke();
         actions.Player.Next.performed += _ => NextWeapon?.Invoke();
         actions.Player.Previous.performed += _ => PreviousWeapon?.Invoke();
     }

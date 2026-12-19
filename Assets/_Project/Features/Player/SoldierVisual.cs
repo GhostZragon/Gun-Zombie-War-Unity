@@ -27,6 +27,8 @@ public class SoldierVisual : MonoBehaviour
     private bool deathAnimationStarted;
     private RuntimeAnimatorController defaultController;
 
+    public Animator CharacterAnimator => animator;
+
     private void Awake()
     {
         if (animator == null)

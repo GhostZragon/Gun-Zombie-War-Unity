@@ -38,7 +38,10 @@ public sealed class WeaponController : MonoBehaviour
         }
     }
 
-    private bool FireRequested => tapRequested || inputReader.IsAttacking;
+    private BombController bombController;
+    private bool IsThrowing => bombController && bombController.IsThrowing;
+    private bool FireRequested => !IsThrowing &&
+        (tapRequested || inputReader.IsAttacking);
     public event System.Action StateChanged;
 
     private bool tapRequested;
@@ -46,6 +49,7 @@ public sealed class WeaponController : MonoBehaviour
 
     private void Awake()
     {
+        bombController = GetComponent<BombController>();
         movement = GetComponent<PlayerMovement>();
         foreach (var slot in weaponSlots)
             if (slot?.Data)
@@ -149,7 +153,8 @@ public sealed class WeaponController : MonoBehaviour
         var slot = CurrentSlot;
 
         if (!isActiveAndEnabled || !inputReader.IsEnabled || !slot?.Data ||
-            equipRemaining > 0f || slot.IsReloading || slot.CurrentAmmo >= slot.Data.BaseAmmo)
+            IsThrowing || equipRemaining > 0f ||
+            slot.IsReloading || slot.CurrentAmmo >= slot.Data.BaseAmmo)
             return;
 
         slot.ReloadRemaining = slot.Data.ReloadTime;
