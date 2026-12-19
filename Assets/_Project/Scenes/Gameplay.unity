@@ -652,7 +652,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   levelConfig: {fileID: 11400000, guid: cad73381a3643274e841aea24040c6f9, type: 2}
-  overrideLevelIndex: 1
+  overrideLevelIndex: 0
   levelIndexOverride: 2
   player: {fileID: 1000049996}
   enemySpawner: {fileID: 1947600012}

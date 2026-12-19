@@ -158,7 +158,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   visual: {fileID: 4396900583545548191}
-  soldierVisual: {fileID: 7211500653761120313}
   enemySpawner: {fileID: 0}
   turnSpeed: 720
   searchRange: 15
@@ -548,7 +547,12 @@ PrefabInstance:
       value: 1
       objectReference: {fileID: 0}
     m_RemovedComponents: []
-    m_RemovedGameObjects: []
+    m_RemovedGameObjects:
+    - {fileID: 4170310410709785386, guid: 3faf4ba0ad880744a8407054b98cc7ec, type: 3}
+    - {fileID: 7732351540256690733, guid: 3faf4ba0ad880744a8407054b98cc7ec, type: 3}
+    - {fileID: 4203363269515533884, guid: 3faf4ba0ad880744a8407054b98cc7ec, type: 3}
+    - {fileID: 1169863052400281909, guid: 3faf4ba0ad880744a8407054b98cc7ec, type: 3}
+    - {fileID: 6951030151328060796, guid: 3faf4ba0ad880744a8407054b98cc7ec, type: 3}
     m_AddedGameObjects:
     - targetCorrespondingSourceObject: {fileID: 2738781729441734343, guid: 3faf4ba0ad880744a8407054b98cc7ec, type: 3}
       insertIndex: -1
