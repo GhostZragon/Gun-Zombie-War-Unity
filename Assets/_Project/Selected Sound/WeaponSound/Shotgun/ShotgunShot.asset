@@ -19,7 +19,7 @@ MonoBehaviour:
   - {fileID: 8300000, guid: 5e00c8451ea2f524faf2f8a6aa900971, type: 3}
   - {fileID: 8300000, guid: d4226b8c168232d41b75369019068706, type: 3}
   - {fileID: 8300000, guid: bd67058a6079faf40b2dbfb35ea160b1, type: 3}
-  volume: 0.36
+  volume: 1
   delay: 0
   startTime: 0
   spatialBlend: 0.6
