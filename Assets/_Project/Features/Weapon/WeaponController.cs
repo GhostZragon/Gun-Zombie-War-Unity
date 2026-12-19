@@ -240,7 +240,7 @@ public sealed class WeaponController : MonoBehaviour
                     playedImpact = true;
                 }
 
-                if (bulletImpactPrefab)
+                if (bulletImpactPrefab && target is not EnemyController)
                     Instantiate(bulletImpactPrefab, hit.point, Quaternion.LookRotation(hit.normal));
 
                 target?.TryDealDamage(DamageFactory.FromBullet(

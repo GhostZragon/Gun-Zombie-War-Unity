@@ -33,8 +33,7 @@ public sealed class EnemyController : MonoBehaviour, IDamageable
     public PatrolState Patrol { get; private set; }
     public ChaseState Chase { get; private set; }
     public AttackState Attack { get; private set; }
-    public EnemyDissolve Dissolve { get; private set; }
-    public EnemyFlashHurt FlashHurt { get; private set; }
+    public EnemyShaderController ShaderController { get; private set; }
     public DeadState Dead { get; private set; }
     public float CurrentHealth { get; private set; }
     public bool IsDead => Machine.Current == Dead;
@@ -55,9 +54,8 @@ public sealed class EnemyController : MonoBehaviour, IDamageable
         Chase = new ChaseState(this);
         Attack = new AttackState(this);
         hitReaction = new HitReactionState(this);
-        Dissolve = TryGetComponent(out EnemyDissolve effect) ? effect : gameObject.AddComponent<EnemyDissolve>();
         Dead = new DeadState(this);
-        FlashHurt = GetComponent<EnemyFlashHurt>();
+        ShaderController = GetComponent<EnemyShaderController>();
     }
 
     private void OnEnable()
@@ -156,7 +154,11 @@ public sealed class EnemyController : MonoBehaviour, IDamageable
         CurrentHealth = Mathf.Max(0f, CurrentHealth - damage.Amount);
         if (bloodHitPrefab != null && body != null)
         {
-            Instantiate(bloodHitPrefab, body.bounds.center, Quaternion.identity);
+            var spray = damage.Direction + Vector3.up * 0.35f;
+            var rotation = Vector3.Cross(spray, Vector3.up).sqrMagnitude > 0.0001f
+                ? Quaternion.LookRotation(spray)
+                : Quaternion.Euler(-90f, 0f, 0f);
+            Instantiate(bloodHitPrefab, body.bounds.center, rotation);
         }
 
         if (CurrentHealth <= 0f)

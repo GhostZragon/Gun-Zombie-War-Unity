@@ -83,7 +83,7 @@ MonoBehaviour:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
-  explosionPrefab: {fileID: 0}
+  explosionPrefab: {fileID: 287856381706118434, guid: 5f0a555b4bfd08648aedd272c317a3d1, type: 3}
   impulseSource: {fileID: 4266583120765242469}
   impulseForce: 1.5
   impulseRadius: 15

@@ -33,7 +33,12 @@ public sealed class WeaponRuntime : MonoBehaviour
     private void PlayMuzzleFlash()
     {
         if (!isActiveAndEnabled || !muzzle) return;
-        if (flash != null) StopCoroutine(flash);
+        if (flash != null)
+        {
+            StopCoroutine(flash);
+
+            muzzle.SetActive(false);
+        }
         flash = StartCoroutine(Flash());
     }
 

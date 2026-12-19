@@ -1,4 +1,5 @@
 using DG.Tweening;
+using Unity.VisualScripting;
 using UnityEngine;
 
 public sealed class PatrolState : IState
@@ -125,7 +126,7 @@ public sealed class HitReactionState : IState
         if (e.Machine.Current != this)
             e.Machine.ChangeState(this);
         e.Visuals.RequestHurt();
-        e.FlashHurt.Play();
+        e.ShaderController.PlayFlash();
     }
 
     public void Enter()
@@ -159,18 +160,22 @@ public sealed class DeadState : IState
     private readonly EnemyController e;
 
     public DeadState(EnemyController enemy) => e = enemy;
-
+    private DG.Tweening.Sequence sequence;
     public void Enter()
     {
         e.Mover.Stop();
+
+        if (!e.WasDefeated) return;
+
         e.Visuals.PlayDeath();
-        if (e.WasDefeated && AudioController.Instance)
-            AudioController.Instance.PlaySound3D(SoundName.EnemyHit, e.transform.position);
-        e.FlashHurt.Play();
-        DOVirtual.DelayedCall(1f, () =>
+
+        if (AudioController.Instance)
         {
-            e.Dissolve.Play(e.Despawn);
-        });
+            AudioController.Instance.PlaySound3D(SoundName.EnemyHit, e.transform.position);
+        }
+
+        e.ShaderController.PlayFlash();
+        e.ShaderController.PlayDissolve(e.Despawn);
     }
 
     public void Tick() { }
