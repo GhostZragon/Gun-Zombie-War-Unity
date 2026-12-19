@@ -9,7 +9,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 3637191355886783403}
-  - component: {fileID: 3332875669747010837}
+  - component: {fileID: 6274028569147593221}
   - component: {fileID: 1568666341405760177}
   - component: {fileID: 7753401081909183142}
   - component: {fileID: 7576052859534718081}
@@ -38,8 +38,8 @@ Transform:
   - {fileID: 2151551020754030405}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!65 &3332875669747010837
-BoxCollider:
+--- !u!136 &6274028569147593221
+CapsuleCollider:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -56,9 +56,11 @@ BoxCollider:
   m_IsTrigger: 1
   m_ProvidesContacts: 0
   m_Enabled: 1
-  serializedVersion: 3
-  m_Size: {x: 1.19, y: 3.0827353, z: 1.42}
-  m_Center: {x: -0.00036287308, y: 1.5518924, z: 0.059608996}
+  serializedVersion: 2
+  m_Radius: 0.5
+  m_Height: 2
+  m_Direction: 1
+  m_Center: {x: 0, y: 1, z: 0}
 --- !u!114 &1568666341405760177
 MonoBehaviour:
   m_ObjectHideFlags: 0

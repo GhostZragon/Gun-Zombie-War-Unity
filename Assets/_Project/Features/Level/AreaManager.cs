@@ -1,4 +1,5 @@
 using System;
+using DG.Tweening;
 using UnityEngine;
 
 public sealed class AreaManager
@@ -7,6 +8,9 @@ public sealed class AreaManager
     private readonly CharacterController player;
     private readonly Action onAreaStarted;
     private bool cleared;
+    private Tween gateTween;
+    private const float GateDuration = 1.2f;
+    private float closedY;
 
     public int CurrentIndex { get; private set; }
 
@@ -39,13 +43,24 @@ public sealed class AreaManager
         entry.Init(player, EnterNextArea);
         if (AudioController.Instance)
             AudioController.Instance.PlaySound3D(SoundName.GP_GateOpen, gate.transform.position);
-        gate.SetActive(false);
+        closedY = gate.transform.position.y;
+        gateTween = gate.transform.DOMoveY(closedY - 3.2f, GateDuration)
+            .SetDelay(0.3f)
+            .SetEase(Ease.InOutSine)
+            .SetLink(gate)
+            .OnComplete(() => gate.SetActive(false));
     }
 
     private void EnterNextArea()
     {
         Debug.Log("[AreaManager] player go next area");
-        level.GetExitGate(CurrentIndex).SetActive(true);
+        var gate = level.GetExitGate(CurrentIndex);
+        gateTween?.Kill();
+        gate.SetActive(true);
+        gate.transform.DOMoveY(closedY, GateDuration)
+            .SetEase(Ease.InOutSine)
+            .SetLink(gate);
+
         CurrentIndex++;
         cleared = false;
         onAreaStarted();

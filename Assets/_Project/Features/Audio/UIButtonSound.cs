@@ -2,7 +2,6 @@ using UnityEngine;
 using UnityEngine.UI;
 
 [RequireComponent(typeof(Button))]
-[DisallowMultipleComponent]
 public sealed class UIButtonSound : MonoBehaviour
 {
     private Button button;
