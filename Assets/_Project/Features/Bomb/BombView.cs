@@ -11,19 +11,29 @@ public sealed class BombView : MonoBehaviour
 
     private int displayedSeconds = -1;
 
-    private void OnEnable()
+    public void Bind(BombController source)
     {
-        if (!controller)
-            controller = FindFirstObjectByType<BombController>(FindObjectsInactive.Include);
+        if (controller == source) return;
+        Disconnect();
+        controller = source;
+        if (isActiveAndEnabled) Connect();
+    }
+
+    private void OnEnable() => Connect();
+    private void OnDisable() => Disconnect();
+
+    private void Connect()
+    {
         if (!controller) return;
 
+        displayedSeconds = -1;
         controller.OnBombChanged += UpdateAmount;
         controller.OnCooldownChanged += UpdateCooldown;
         UpdateAmount(controller.CurrentBomb);
         UpdateCooldown(controller.RemainingTime);
     }
 
-    private void OnDisable()
+    private void Disconnect()
     {
         if (!controller) return;
         controller.OnBombChanged -= UpdateAmount;
