@@ -32,15 +32,7 @@ public sealed class InputReader : ScriptableObject
     private void Initialize()
     {
         actions = new InputSystem_Actions();
-        var attack = actions.Player.Attack;
-        // Only the on-screen button should trigger touch attacks.
-        for (int i = 0; i < attack.bindings.Count; i++)
-        {
-            if (attack.bindings[i].path == "<Touchscreen>/primaryTouch/tap")
-                attack.ApplyBindingOverride(i, string.Empty);
-        }
-        
-        attack.performed += _ => Attack?.Invoke();
+        actions.Player.Attack.performed += _ => Attack?.Invoke();
         actions.Player.Throw.performed += _ => Throw?.Invoke();
         actions.Player.Next.performed += _ => NextWeapon?.Invoke();
         actions.Player.Previous.performed += _ => PreviousWeapon?.Invoke();
@@ -51,7 +43,11 @@ public sealed class InputReader : ScriptableObject
         if (actions == null) return;
 
         actions.Player.Disable();
-        actions.Dispose();
+        if (Application.isPlaying)
+            actions.Dispose();
+        else
+            DestroyImmediate(actions.asset);
+
         actions = null;
     }
 }

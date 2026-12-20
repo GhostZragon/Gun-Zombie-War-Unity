@@ -72,7 +72,7 @@ public sealed class PlayerMovement : MonoBehaviour
         var maxAxis = Mathf.Max(Mathf.Abs(local.x), Mathf.Abs(local.z));
         if (maxAxis <= 0f) return Vector2.zero;
 
-        Debug.Log($"[PlayerMovement {moveDirection} {movementFactor}]");
+        // Debug.Log($"[PlayerMovement {moveDirection} {movementFactor}]");
         var scale = 2f * movementFactor / maxAxis;
         return new Vector2(local.x, local.z) * scale;
     }

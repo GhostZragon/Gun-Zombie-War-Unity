@@ -41,7 +41,6 @@ public sealed class WeaponController : MonoBehaviour
     private BombController bombController;
     private bool IsThrowing => bombController && bombController.IsThrowing;
     private bool isFiring;
-    private bool attackHeld;
     public event System.Action StateChanged;
 
     private bool tapRequested;
@@ -123,7 +122,6 @@ public sealed class WeaponController : MonoBehaviour
                 soldierVisual.CancelReload();
         }
 
-        attackHeld = false;
         SetFiring(false);
         currentIndex = index;
         equipRemaining = equipDuration;
@@ -161,7 +159,6 @@ public sealed class WeaponController : MonoBehaviour
         }
         if (weaponVisual)
             weaponVisual.Clear();
-        attackHeld = false;
         SetFiring(false);
     }
 
@@ -212,19 +209,16 @@ public sealed class WeaponController : MonoBehaviour
         if (!inputReader.IsEnabled || !slot?.Data || dt <= 0f)
         {
             if (isFiring) SetFiring(false);
-            attackHeld = false;
             return;
         }
 
         bool held = inputReader.IsAttacking;
-        if (held && !attackHeld) SetFiring(true);
-        if (!held && attackHeld && !tapRequested) SetFiring(false);
-        attackHeld = held;
-        if (tapRequested && (IsThrowing || slot.IsReloading || equipRemaining > 0f))
-        {
+        if (IsThrowing || slot.IsReloading || equipRemaining > 0f)
             tapRequested = false;
-            if (!held) SetFiring(false);
-        }
+
+        bool shouldFire = held || tapRequested;
+        if (isFiring != shouldFire)
+            SetFiring(shouldFire);
 
         foreach (var weapon in weaponSlots)
             if (weapon != null && weapon.Cooldown > 0f)
@@ -255,10 +249,9 @@ public sealed class WeaponController : MonoBehaviour
         if (IsThrowing || slot.Cooldown > 0f || slot.CurrentAmmo <= 0) return;
 
         // Keep a short tap pending until the aim transition finishes.
-        bool singleTap = tapRequested && !held;
         tapRequested = false;
         Shoot(slot);
-        if (singleTap) SetFiring(false);
+        if (!held) SetFiring(false);
     }
 
     private void Shoot(WeaponSlot slot)
@@ -274,7 +267,7 @@ public sealed class WeaponController : MonoBehaviour
         {
             Vector3 shootDir = weaponSpread.HandleSpread(forward, i, bulletPerShot);
             Vector3 end = origin + shootDir * data.AttackRange;
-            Debug.Log($"[WeaponController]: ori direction {forward} {shootDir}");
+            // Debug.Log($"[WeaponController]: ori direction {forward} {shootDir}");
 
             // Enemy hitboxes are triggers.
             if (Physics.Raycast(origin, shootDir, out var hit, data.AttackRange,
