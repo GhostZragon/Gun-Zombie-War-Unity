@@ -1,10 +1,8 @@
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem.Layouts;
-using UnityEngine.InputSystem.OnScreen;
 
-public class MyCustomJoystick : OnScreenControl,
-    IPointerDownHandler, IDragHandler, IPointerUpHandler
+public class MyCustomJoystick : SinglePointerControl, IDragHandler
 {
     [SerializeField] RectTransform background;
     [SerializeField] RectTransform knob;
@@ -21,28 +19,21 @@ public class MyCustomJoystick : OnScreenControl,
         set => m_ControlPath = value;
     }
 
-    bool active;
-
-    public void OnPointerDown(PointerEventData e)
+    protected override bool TryGetPosition(PointerEventData e, out Vector2 position)
     {
-        Vector2 local = ConvertScreenPointToLocal(e);
-        if (ignoreOutsideOnDown && local.magnitude > radius) return;
-
-        active = true;
-        UpdateVIsualStick(local);
+        position = ConvertScreenPointToLocal(e);
+        return !ignoreOutsideOnDown || position.magnitude <= radius;
     }
 
     public void OnDrag(PointerEventData e)
     {
-        if (!active) return;
-        UpdateVIsualStick(ConvertScreenPointToLocal(e));
+        if (Owns(e)) Press(ConvertScreenPointToLocal(e));
     }
 
-    public void OnPointerUp(PointerEventData e)
+    protected override void Release()
     {
-        active = false;
-        knob.anchoredPosition = Vector2.zero;
-        SendValueToControl(Vector2.zero);    
+        if (knob) knob.anchoredPosition = Vector2.zero;
+        SendValueToControl(Vector2.zero);
     }
 
     Vector2 ConvertScreenPointToLocal(PointerEventData e)
@@ -52,7 +43,7 @@ public class MyCustomJoystick : OnScreenControl,
         return local;
     }
 
-    void UpdateVIsualStick(Vector2 local)
+    protected override void Press(Vector2 local)
     {
         Vector2 clamped = Vector2.ClampMagnitude(local, radius);
         knob.anchoredPosition = clamped;
@@ -62,6 +53,6 @@ public class MyCustomJoystick : OnScreenControl,
         {
             v = Vector2.zero;
         }
-        SendValueToControl(v);           
+        SendValueToControl(v);
     }
 }
