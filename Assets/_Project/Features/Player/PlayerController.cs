@@ -37,7 +37,7 @@ public sealed class PlayerController : MonoBehaviour
     {
         if (hitParticlePrefab)
         {
-            Instantiate(hitParticlePrefab, Vector3.one * 0.8f, Quaternion.identity);
+            Instantiate(hitParticlePrefab, transform.position + Vector3.one * 0.8f, Quaternion.identity);
         }
     }
 
