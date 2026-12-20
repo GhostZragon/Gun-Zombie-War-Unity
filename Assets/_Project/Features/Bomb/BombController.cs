@@ -29,6 +29,11 @@ public sealed class BombController : MonoBehaviour
     private WeaponController weapon;
     private Vector3 destination;
 
+    public void SetCooldown(float seconds)
+    {
+        cooldown = Mathf.Max(0.1f, seconds);
+    }
+
     private void Awake()
     {
         visual = player.GetComponentInChildren<SoldierVisual>(true);

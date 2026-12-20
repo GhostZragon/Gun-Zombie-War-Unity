@@ -87,13 +87,8 @@ public class LevelManager : MonoSingleton<LevelManager>
 
     private void StartArea()
     {
+        enemySpawner.StartArea(Current, Areas.CurrentIndex);
         ChangeGameState(GameState.Playing);
-
-        enemySpawner.SetSpawnPoints(Current.GetEnemySpawns(Areas.CurrentIndex));
-        enemySpawner.ResetProgress();
-        enemySpawner.AllowSpawned = true;
-
-        // play combat music
     }
 
     private void Start()
@@ -142,6 +137,8 @@ public class LevelManager : MonoSingleton<LevelManager>
 
             var spawn = Current.GetPlayerSpawnPoint();
             player.transform.SetPositionAndRotation(spawn.position, spawn.rotation);
+            if (player.TryGetComponent<BombController>(out var bombs))
+                bombs.SetCooldown(Current.Combat.bombCooldown);
             player.gameObject.SetActive(true);
             Areas = new AreaManager(Current, player.GetComponent<CharacterController>(), StartArea);
             StartArea();

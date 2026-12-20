@@ -65,9 +65,18 @@ public class EnemySpawner : MonoBehaviour
         }
     }
 
-    public void SetSpawnPoints(Transform points)
+    public void StartArea(LevelService level, int areaIndex)
     {
-        spawnPoints = points;
+        var settings = level.Combat;
+        spawnPoints = level.GetEnemySpawns(areaIndex);
+        totalEnemy = settings.enemiesPerArea;
+        maxLimitEnemyAlive = settings.maxAlive;
+        baseLimitEnemyAlive = Mathf.Min(maxLimitEnemyAlive,
+            areaIndex == 0 ? settings.initialLimit : settings.laterAreaLimit);
+        timeToReachMaxAlive = settings.rampSeconds;
+        spawnTime = settings.spawnInterval;
+        ResetProgress();
+        AllowSpawned = true;
     }
 
     private bool CanSpawnEnemy()
@@ -176,7 +185,7 @@ public class EnemySpawner : MonoBehaviour
         EventDispatcher.Publish(OnEnemyClearAll);
     }
 
-    public void ResetProgress()
+    private void ResetProgress()
     {
         killCount = 0;
         aliveCount = 0;

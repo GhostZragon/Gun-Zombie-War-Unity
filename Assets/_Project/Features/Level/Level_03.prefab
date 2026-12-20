@@ -41,6 +41,8 @@ GameObject:
   m_Component:
   - component: {fileID: 7389734396259441691}
   - component: {fileID: 6294535790178058027}
+  - component: {fileID: 8471127036581120021}
+  - component: {fileID: 8471127036581120022}
   m_Layer: 6
   m_Name: Walkable slope 02
   m_TagString: Untagged
@@ -86,6 +88,48 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 3, y: 0.18, z: 5.6780305}
   m_Center: {x: 0, y: -0.09, z: 0}
+--- !u!65 &8471127036581120021
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 74288040659407401}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.16, y: 1.4, z: 5.6780305}
+  m_Center: {x: -1.58, y: 0.5, z: 0}
+--- !u!65 &8471127036581120022
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 74288040659407401}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.16, y: 1.4, z: 5.6780305}
+  m_Center: {x: 1.58, y: 0.5, z: 0}
 --- !u!1 &123625376009040185
 GameObject:
   m_ObjectHideFlags: 0
@@ -3108,6 +3152,8 @@ GameObject:
   m_Component:
   - component: {fileID: 5193717101438536170}
   - component: {fileID: 4134741559081808657}
+  - component: {fileID: 8471127036581120051}
+  - component: {fileID: 8471127036581120052}
   m_Layer: 6
   m_Name: Walkable slope 05
   m_TagString: Untagged
@@ -3153,6 +3199,48 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 3, y: 0.18, z: 5.6780305}
   m_Center: {x: 0, y: -0.09, z: 0}
+--- !u!65 &8471127036581120051
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2247643075976689472}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.16, y: 1.4, z: 5.6780305}
+  m_Center: {x: -1.58, y: 0.5, z: 0}
+--- !u!65 &8471127036581120052
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2247643075976689472}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.16, y: 1.4, z: 5.6780305}
+  m_Center: {x: 1.58, y: 0.5, z: 0}
 --- !u!1 &2265873804877892027
 GameObject:
   m_ObjectHideFlags: 0
@@ -3248,6 +3336,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 4028939006842592009}
+  - component: {fileID: 8471127036581121031}
   m_Layer: 0
   m_Name: Stair assembly 03
   m_TagString: Untagged
@@ -3287,6 +3376,27 @@ Transform:
   - {fileID: 6511128733056732917}
   m_Father: {fileID: 9045728413857168598}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!65 &8471127036581121031
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2288058846944121205}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 3.32, y: 1.05, z: 3.1}
+  m_Center: {x: 0, y: 0.475, z: 1.55}
 --- !u!1 &2327342098162215797
 GameObject:
   m_ObjectHideFlags: 0
@@ -3328,6 +3438,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 2782627739408949265}
+  - component: {fileID: 8471127036581121041}
   m_Layer: 0
   m_Name: Stair assembly 04
   m_TagString: Untagged
@@ -3367,6 +3478,27 @@ Transform:
   - {fileID: 7491101196267707354}
   m_Father: {fileID: 9045728413857168598}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!65 &8471127036581121041
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2420522035924389851}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 3.32, y: 1.05, z: 3.1}
+  m_Center: {x: 0, y: 0.475, z: 1.55}
 --- !u!1 &2445071097356551669
 GameObject:
   m_ObjectHideFlags: 0
@@ -3701,6 +3833,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 2220350063298580081}
+  - component: {fileID: 8471127036581121021}
   m_Layer: 0
   m_Name: Stair assembly 02
   m_TagString: Untagged
@@ -3740,6 +3873,27 @@ Transform:
   - {fileID: 7389734396259441691}
   m_Father: {fileID: 4067782558733346064}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!65 &8471127036581121021
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2833325832369584009}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 3.32, y: 1.05, z: 3.1}
+  m_Center: {x: 0, y: 0.475, z: 1.55}
 --- !u!1 &2843279964467272211
 GameObject:
   m_ObjectHideFlags: 0
@@ -4341,6 +4495,8 @@ GameObject:
   m_Component:
   - component: {fileID: 7596981592211186162}
   - component: {fileID: 4870947366737865269}
+  - component: {fileID: 8471127036581120011}
+  - component: {fileID: 8471127036581120012}
   m_Layer: 6
   m_Name: Walkable slope 01
   m_TagString: Untagged
@@ -4386,6 +4542,48 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 3, y: 0.18, z: 5.6780305}
   m_Center: {x: 0, y: -0.09, z: 0}
+--- !u!65 &8471127036581120011
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3054325180533702330}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.16, y: 1.4, z: 5.6780305}
+  m_Center: {x: -1.58, y: 0.5, z: 0}
+--- !u!65 &8471127036581120012
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3054325180533702330}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.16, y: 1.4, z: 5.6780305}
+  m_Center: {x: 1.58, y: 0.5, z: 0}
 --- !u!1 &3055195703780235442
 GameObject:
   m_ObjectHideFlags: 0
@@ -4568,6 +4766,8 @@ GameObject:
   m_Component:
   - component: {fileID: 6511128733056732917}
   - component: {fileID: 5177404063869770548}
+  - component: {fileID: 8471127036581120031}
+  - component: {fileID: 8471127036581120032}
   m_Layer: 6
   m_Name: Walkable slope 03
   m_TagString: Untagged
@@ -4612,6 +4812,48 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 3, y: 0.18, z: 5.6780305}
   m_Center: {x: 0, y: -0.09, z: 0}
+--- !u!65 &8471127036581120031
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3154494824144800317}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.16, y: 1.4, z: 5.6780305}
+  m_Center: {x: -1.58, y: 0.5, z: 0}
+--- !u!65 &8471127036581120032
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3154494824144800317}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.16, y: 1.4, z: 5.6780305}
+  m_Center: {x: 1.58, y: 0.5, z: 0}
 --- !u!1 &3277951714341711266
 GameObject:
   m_ObjectHideFlags: 0
@@ -7647,6 +7889,8 @@ GameObject:
   m_Component:
   - component: {fileID: 7491101196267707354}
   - component: {fileID: 7045972659593300096}
+  - component: {fileID: 8471127036581120041}
+  - component: {fileID: 8471127036581120042}
   m_Layer: 6
   m_Name: Walkable slope 04
   m_TagString: Untagged
@@ -7692,6 +7936,48 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 3, y: 0.18, z: 5.6780305}
   m_Center: {x: 0, y: -0.09, z: 0}
+--- !u!65 &8471127036581120041
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5643969720078711799}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.16, y: 1.4, z: 5.6780305}
+  m_Center: {x: -1.58, y: 0.5, z: 0}
+--- !u!65 &8471127036581120042
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5643969720078711799}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.16, y: 1.4, z: 5.6780305}
+  m_Center: {x: 1.58, y: 0.5, z: 0}
 --- !u!1 &5740902717219623213
 GameObject:
   m_ObjectHideFlags: 0
@@ -9298,6 +9584,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 2512787807218643651}
+  - component: {fileID: 8471127036581121051}
   m_Layer: 0
   m_Name: Stair assembly 05
   m_TagString: Untagged
@@ -9337,6 +9624,27 @@ Transform:
   - {fileID: 5193717101438536170}
   m_Father: {fileID: 6766914484148132464}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!65 &8471127036581121051
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7057703345798747897}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 3.32, y: 1.05, z: 3.1}
+  m_Center: {x: 0, y: 0.475, z: 1.55}
 --- !u!1 &7184384255178741296
 GameObject:
   m_ObjectHideFlags: 0
@@ -10555,6 +10863,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d839a47603a59034ab3dc3f35c11895b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  combat:
+    enemiesPerArea: 30
+    initialLimit: 5
+    laterAreaLimit: 6
+    maxAlive: 10
+    rampSeconds: 45
+    spawnInterval: 0.65
+    bombCooldown: 15
   spawnPoint: {fileID: 1780797635812445222}
   areas:
   - spawnPoints: {fileID: 4714775429686770754}
@@ -12094,6 +12410,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 2660829488665474713}
+  - component: {fileID: 8471127036581121011}
   m_Layer: 0
   m_Name: Stair assembly 01
   m_TagString: Untagged
@@ -12133,6 +12450,27 @@ Transform:
   - {fileID: 7596981592211186162}
   m_Father: {fileID: 3447751810001527970}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!65 &8471127036581121011
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9216144733466596128}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 3.32, y: 1.05, z: 3.1}
+  m_Center: {x: 0, y: 0.475, z: 1.55}
 --- !u!1001 &110003750565544991
 PrefabInstance:
   m_ObjectHideFlags: 0

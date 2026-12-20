@@ -15,6 +15,7 @@ public sealed class PlayerController : MonoBehaviour
     public event Action OnPlayerDied;
 
     private WeaponControllerView weaponUI;
+    private BombView bombUI;
 
     private void Awake()
     {
@@ -29,6 +30,7 @@ public sealed class PlayerController : MonoBehaviour
         if (gameplayView != null)
         {
             weaponUI = gameplayView.GetComponent<WeaponControllerView>();
+            bombUI = gameplayView.GetComponentInChildren<BombView>(true);
             health.SetHealthView(gameplayView.HealthView);
         }
     }
@@ -37,7 +39,7 @@ public sealed class PlayerController : MonoBehaviour
     {
         if (hitParticlePrefab)
         {
-            Instantiate(hitParticlePrefab, Vector3.one * 0.8f, Quaternion.identity);
+            Instantiate(hitParticlePrefab, transform.position + Vector3.one * 0.8f, Quaternion.identity);
         }
     }
 
@@ -55,6 +57,8 @@ public sealed class PlayerController : MonoBehaviour
     {
         if (weaponUI)
             weaponUI.Bind(weaponController);
+        if (bombUI)
+            bombUI.Bind(GetComponent<BombController>());
         EnableControls();
     }
 
@@ -70,6 +74,8 @@ public sealed class PlayerController : MonoBehaviour
     {
         if (weaponUI)
             weaponUI.Unbind();
+        if (bombUI)
+            bombUI.Bind(null);
         if (inputReader)
             inputReader.SetInputEnable(false);
     }
