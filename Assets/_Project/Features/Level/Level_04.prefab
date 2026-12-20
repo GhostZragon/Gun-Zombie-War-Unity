@@ -2313,6 +2313,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d839a47603a59034ab3dc3f35c11895b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  combat:
+    enemiesPerArea: 35
+    initialLimit: 6
+    laterAreaLimit: 8
+    maxAlive: 12
+    rampSeconds: 40
+    spawnInterval: 0.5
+    bombCooldown: 12
   spawnPoint: {fileID: 5080585808854239994}
   areas:
   - spawnPoints: {fileID: 3440201359671131231}
