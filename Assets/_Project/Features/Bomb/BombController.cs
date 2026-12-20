@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 public sealed class BombController : MonoBehaviour
@@ -11,7 +12,18 @@ public sealed class BombController : MonoBehaviour
     [SerializeField, Min(0f)] private float releaseHeight = 1.3f;
     [SerializeField] private LayerMask groundLayerMask;
 
+    [Header("Bomb Settings")]
+    [SerializeField, Min(1)] private int maxBomb = 3;
+    [SerializeField, Min(0.1f)] private float cooldown = 30f;
+
     public bool IsThrowing { get; private set; }
+    public int CurrentBomb { get; private set; }
+    public float RemainingTime { get; private set; }
+    public float Cooldown => cooldown;
+    public int MaxBomb => maxBomb;
+
+    public event Action<int> OnBombChanged;
+    public event Action<float> OnCooldownChanged;
 
     private SoldierVisual visual;
     private WeaponController weapon;
@@ -21,6 +33,8 @@ public sealed class BombController : MonoBehaviour
     {
         visual = player.GetComponentInChildren<SoldierVisual>(true);
         weapon = player.GetComponent<WeaponController>();
+        CurrentBomb = maxBomb;
+        OnBombChanged?.Invoke(CurrentBomb);
     }
 
     private void OnEnable() => inputReader.Throw += ThrowBomb;
@@ -31,10 +45,35 @@ public sealed class BombController : MonoBehaviour
         EndThrow();
     }
 
+    private void Update()
+    {
+        if (CurrentBomb >= maxBomb || GameTime.DeltaTime <= 0f) return;
+
+        RemainingTime -= GameTime.DeltaTime;
+        while (RemainingTime <= 0f && CurrentBomb < maxBomb)
+        {
+            CurrentBomb++;
+            RemainingTime = CurrentBomb < maxBomb ? RemainingTime + cooldown : 0f;
+            OnBombChanged?.Invoke(CurrentBomb);
+        }
+
+        OnCooldownChanged?.Invoke(RemainingTime);
+    }
+
+    private void ConsumeBomb()
+    {
+        if (CurrentBomb == maxBomb)
+            RemainingTime = cooldown;
+
+        CurrentBomb--;
+        OnBombChanged?.Invoke(CurrentBomb);
+        OnCooldownChanged?.Invoke(RemainingTime);
+    }
+
     private void ThrowBomb()
     {
         if (IsThrowing || !player || !visual || !inputReader.IsEnabled ||
-            GameTime.Scale <= 0f || weapon?.CurrentSlot?.IsReloading == true) return;
+            CurrentBomb <= 0 || weapon?.CurrentSlot?.IsReloading == true) return;
 
         var animator = visual.CharacterAnimator;
         if (!animator || !animator.isActiveAndEnabled) return;
@@ -55,7 +94,8 @@ public sealed class BombController : MonoBehaviour
 
     public void ReleaseBomb()
     {
-        if (!IsThrowing || !isActiveAndEnabled || !player || !inputReader.IsEnabled || GameTime.Scale <= 0f) return;
+        if (!IsThrowing || CurrentBomb <= 0 || !isActiveAndEnabled || !player ||
+            !inputReader.IsEnabled || GameTime.Scale <= 0f) return;
 
         var searcher = enemySpawner && enemySpawner.isActiveAndEnabled ? enemySpawner.Searcher : null;
         var target = searcher ? searcher.FindNearest(player.position, maxPlaceDistance) : null;
@@ -66,6 +106,7 @@ public sealed class BombController : MonoBehaviour
         Vector3 start = hand ? hand.position : player.position + Vector3.up * releaseHeight;
         var bomb = Instantiate(bombPrefab, start, Quaternion.identity);
         bomb.Launch(player.gameObject, destination);
+        ConsumeBomb();
         if (AudioController.Instance)
             AudioController.Instance.PlaySound3D(SoundName.BombThrow, start);
     }

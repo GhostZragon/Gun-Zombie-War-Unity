@@ -18,7 +18,10 @@ MonoBehaviour:
   baseDamage: 4
   fireRate: 12
   attackRange: 16
+  knockbackDistance: 0.3
   recoil: 0
+  shakeIntensity: 0.1
+  firingMoveSpeedMultiplier: 0.4
   bulletSpeed: 20
   baseSpread: 1.1
   maxSpread: 8
@@ -26,6 +29,9 @@ MonoBehaviour:
   spreadRecoverySpeed: 9
   movementSpreadMultiplier: 3
   bulletsPerShot: 1
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 85ed71911d036554f9b6b17933a56478, type: 3}
   visualPrefab: {fileID: 109797839115480854, guid: 8cb43af094177194cafe428053ead49d, type: 3}
   animationOverride: {fileID: 22100000, guid: bf7b837175ad4a0da1c233a90b3827a1, type: 2}
+  shotSound: {fileID: 0}
+  reloadSound: {fileID: 0}
+  equipSound: {fileID: 0}

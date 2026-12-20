@@ -1,80 +1,106 @@
 using DG.Tweening;
 using TMPro;
 using UnityEngine;
-using UnityEngine.EventSystems;
-using UnityEngine.InputSystem.UI;
+using UnityEngine.UI;
 
 public sealed class WeaponViewUI : MonoBehaviour
 {
-
-    [Header("Weapon Info")]
+    [Header("Equipped weapon")]
+    [SerializeField] private Button reloadButton;
+    [SerializeField] private Image currentIcon;
     [SerializeField] private TMP_Text gunNameText;
     [SerializeField] private TMP_Text currentAmmoText;
     [SerializeField] private TMP_Text maxAmmoText;
-    [SerializeField] private GameObject reloadIndicator;
+    [SerializeField] private Image reloadProgress;
 
-    [Header("Low Ammo")]
+    [Header("Next weapon")]
+    [SerializeField] private Button switchButton;
+    [SerializeField] private Image nextIcon;
+
+    [Header("Low ammo")]
     [SerializeField, Range(0.01f, 1f)] private float lowAmmoThreshold = 0.3f;
     [SerializeField] private Color lowAmmoColor = Color.red;
 
-    private Color normalAmmoColor;
-    private int? displayedAmmo;
-    private bool initialized;
+    public Button ReloadButton => reloadButton;
+    public Button SwitchButton => switchButton;
 
-    public void Refresh(WeaponSlot slot)
+    private Color? normalAmmoColor;
+    private WeaponSlot displayedSlot;
+    private int displayedAmmo;
+    private Tween ammoTween;
+
+    public void Refresh(WeaponSlot current, WeaponSlot next)
     {
-        if (!slot?.Data)
+        SetIcon(nextIcon, next);
+        switchButton.gameObject.SetActive(next?.Data != null);
+        if (!current?.Data)
         {
-            Clear();
+            reloadButton.gameObject.SetActive(false);
+            displayedSlot = null;
             return;
         }
 
-        if (!initialized)
-        {
-            normalAmmoColor = currentAmmoText.color;
-            initialized = true;
-        }
+        reloadButton.gameObject.SetActive(true);
+        SetIcon(currentIcon, current);
+        gunNameText.text = current.Data.DisplayName;
+        maxAmmoText.SetText("{0}", current.Data.BaseAmmo);
+        currentAmmoText.SetText("{0}", current.CurrentAmmo);
 
-        gunNameText.text = slot.Data.DisplayName;
-        maxAmmoText.SetText("{0}", slot.Data.BaseAmmo);
-        currentAmmoText.SetText("{0}", slot.CurrentAmmo);
-        float ratio = (float)slot.CurrentAmmo / Mathf.Max(1, slot.Data.BaseAmmo);
+        float ratio = (float)current.CurrentAmmo / Mathf.Max(1, current.Data.BaseAmmo);
         float warning = Mathf.InverseLerp(lowAmmoThreshold, 0f, ratio);
-        currentAmmoText.color = Color.Lerp(normalAmmoColor, lowAmmoColor, warning);
-        reloadIndicator.SetActive(slot.IsReloading);
+        normalAmmoColor ??= currentAmmoText.color;
+        currentAmmoText.color = Color.Lerp(normalAmmoColor.Value, lowAmmoColor, warning);
 
-        if (displayedAmmo.HasValue && displayedAmmo != slot.CurrentAmmo)
-            PlayAmmoAnim(currentAmmoText);
-        displayedAmmo = slot.CurrentAmmo;
+        if (current != displayedSlot)
+            ResetAmmoAnimation();
+        else if (displayedAmmo != current.CurrentAmmo)
+            PlayAmmoAnimation();
+
+        displayedSlot = current;
+        displayedAmmo = current.CurrentAmmo;
+        reloadProgress.gameObject.SetActive(current.IsReloading);
+        currentIcon.gameObject.SetActive(!current.IsReloading);
+        UpdateReloadProgress();
     }
 
     public void Clear()
     {
-        displayedAmmo = null;
-        if (initialized)
-            currentAmmoText.color = normalAmmoColor;
-        gunNameText.text = string.Empty;
-        currentAmmoText.text = string.Empty;
-        maxAmmoText.text = string.Empty;
-        reloadIndicator.SetActive(false);
+        displayedSlot = null;
+        ResetAmmoAnimation();
+        reloadButton.gameObject.SetActive(false);
+        switchButton.gameObject.SetActive(false);
     }
 
-    private void PlayAmmoAnim(TMP_Text ammoText)
+    private static void SetIcon(Image image, WeaponSlot slot)
     {
-        ammoText.rectTransform.DOKill();
-        ammoText.rectTransform.localScale = Vector3.one;
-
-        ammoText.rectTransform.DOPunchScale(
-            Vector3.one * 0.15f,
-            0.15f,
-            vibrato: 1,
-            elasticity: 0f
-        );
+        image.sprite = slot?.Data ? slot.Data.Icon : null;
+        image.enabled = image.sprite != null;
     }
 
-    private void OnDisable()
+    private void LateUpdate()
     {
-        currentAmmoText.rectTransform.DOKill();
+        if (displayedSlot?.IsReloading == true)
+            UpdateReloadProgress();
+    }
+
+    private void UpdateReloadProgress()
+    {
+        if (displayedSlot.IsReloading)
+            reloadProgress.fillAmount = 1f - Mathf.Clamp01(displayedSlot.ReloadRemaining / displayedSlot.Data.ReloadTime);
+    }
+
+    private void PlayAmmoAnimation()
+    {
+        ResetAmmoAnimation();
+        ammoTween = currentAmmoText.rectTransform.DOPunchScale(Vector3.one * 0.15f, 0.15f, 1, 0f);
+    }
+
+    private void ResetAmmoAnimation()
+    {
+        ammoTween?.Kill();
+        ammoTween = null;
         currentAmmoText.rectTransform.localScale = Vector3.one;
     }
+
+    private void OnDisable() => ResetAmmoAnimation();
 }
